@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WE3 Stats</title>
+<meta name="claude:search" content="Winning Eleven 3 match tracker for two players, Mohammad and Hemmat. Log each football game with team, goals, shots on target and whether the sweeper tactic was used. Shows win/draw/loss totals, a team-by-team progress grid and a sweeper log. Similar to a scoreboard or stats notebook for Pro Evolution Soccer / ISS Pro.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef0f8;--card:#fff;--tx:#151a33;--mut:#666d92;--bd:#dde1f0;--chip:#eaedfa;--m:#1688f5;--h:#f0405f;--ok:#12a150;--dr:#c47a06;--ls:#d93a3a;--pri:#4f46e5;--gold:#e8a900;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0c1e;--card:#14162c;--tx:#eef0ff;--mut:#9ba1c8;--bd:#25294c;--chip:#1c1f3d;--m:#5db4ff;--h:#ff7b91;--ok:#4ade80;--dr:#fbbf24;--ls:#ff6b6b;--pri:#7f87ff;--gold:#ffd24a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0c1e;--card:#14162c;--tx:#eef0ff;--mut:#9ba1c8;--bd:#25294c;--chip:#1c1f3d;--m:#5db4ff;--h:#ff7b91;--ok:#4ade80;--dr:#fbbf24;--ls:#ff6b6b;--pri:#7f87ff;--gold:#ffd24a;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Vazirmatn",Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.65;-webkit-text-size-adjust:100%}
+main{max-width:680px;margin:0 auto;padding:16px 14px 48px}
+h1{font-size:24px;margin:8px 0 4px;font-weight:800;letter-spacing:-.2px}
+h1::after{content:"";display:block;height:4px;border-radius:4px;margin-top:12px;background:linear-gradient(270deg,var(--m) 50%,var(--h) 50%)}
+h2{font-size:15px;margin:0 0 12px;font-weight:700}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:12px}
+#tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;padding:8px 0;margin:0 0 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--bg)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;min-height:40px;padding:8px 16px;border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:999px;font:inherit;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+#trk button{flex:1}
+.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.score .n{font-weight:800;font-size:16px}
+.score .big{font-size:46px;font-weight:800;line-height:1;letter-spacing:2px;display:flex;justify-content:center;gap:12px;direction:rtl;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cols .who{font-weight:800;margin-bottom:8px;padding-bottom:6px;border-bottom:3px solid var(--bd)}
+.cols .m .who{color:var(--m);border-color:var(--m)}.cols .h .who{color:var(--h);border-color:var(--h)}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+select,input[type=number],input[type=text],input[type=password],textarea{width:100%;font:inherit;min-height:44px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx)}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+input[type=number]{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=checkbox]{accent-color:var(--pri)}
+.sw{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);cursor:pointer}
+.sw input{width:20px;height:20px;flex:0 0 auto}
+.btn{width:100%;margin-top:14px;padding:13px;border:0;border-radius:14px;background:var(--pri);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;transition:transform .1s,filter .15s}
+.btn:active{transform:scale(.985)}.btn:hover{filter:brightness(1.06)}
+.btn2{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.btn2:active{background:var(--chip)}.btn2:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.chip{background:var(--chip);border:2px solid transparent;border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;line-height:1.4}
+.chip b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.chip.w{border-color:var(--ok)}.chip.d{border-color:var(--dr)}.chip.l{border-color:var(--ls)}.chip.next{outline:2px dashed var(--pri);outline-offset:1px}
+.legend{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.7}
+.stat{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd);text-align:center;align-items:center}
+.stat:last-child{border:0}.stat .l{color:var(--mut);font-size:13px}.stat .v{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.stat .v.m{color:var(--m)}.stat .v.h{color:var(--h)}
+.mt{padding:12px 0;border-bottom:1px solid var(--bd)}.mt:last-child{border:0}
+.mt .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mt .sc{font-weight:800;font-size:18px;white-space:nowrap;direction:rtl;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:11.5px;background:var(--chip);border-radius:8px;padding:2px 8px;margin:4px 4px 0 0}
+.tag.s{background:color-mix(in srgb,var(--dr) 22%,transparent)}
+.empty{color:var(--mut);text-align:center;padding:20px 0}
+.sec{display:none}.sec.on{display:block}
+table td{padding:8px 5px}
+details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}details>summary::after{content:" ▾";color:var(--mut)}details[open]>summary::after{content:" ▴"}
+#ballB,#fbB,#bkB,#smB,#lkB{margin:0 0 10px!important;padding:9px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+#ballB{background:color-mix(in srgb,var(--gold) 15%,var(--card));border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+#fbB{background:color-mix(in srgb,var(--ls) 14%,var(--card));border-color:color-mix(in srgb,var(--ls) 45%,transparent);color:var(--tx)!important}
+#bkB{background:color-mix(in srgb,var(--dr) 15%,var(--card));border-color:color-mix(in srgb,var(--dr) 45%,transparent);color:var(--tx)!important}
+#smB{background:color-mix(in srgb,var(--pri) 12%,var(--card));border-color:color-mix(in srgb,var(--pri) 40%,transparent)}
+#pairBar select{font-weight:700}
+.fl{display:inline-block;width:1.3em;height:.92em;vertical-align:-.14em;border-radius:2px;box-shadow:0 0 0 .6px rgba(128,128,128,.5)}
+.lk .wr,#log.ro .wr{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>⚽ ویننگ الون ۳ — محمد vs همت</h1>
+<p class="sub">ثبت نتیجه، شوت به سمت دروازه و استفاده از Sweeper</p>
+<div id="lkB" class="legend" style="display:none;margin:-6px 0 12px">🔒 حالت فقط‌مشاهده — برای ثبت و ویرایش رمز رو توی «ابزار ← قفل» وارد کن</div>
+
+<div class="tabs" id="tabs">
+  <button data-t="add" class="on">ثبت بازی</button>
+  <button data-t="log">تاریخچه</button>
+  <button data-t="stats">آمار</button>
+  <button data-t="sweep">Sweeper</button>
+  <button data-t="all">کل</button>
+  <button data-t="ach">دستاوردها</button>
+  <button data-t="lg">لیگ</button>
+  <button data-t="tools">ابزار</button>
+</div>
+
+<div id="bkB" class="legend" style="display:none;margin:-6px 0 12px;cursor:pointer;color:var(--dr)" onclick="document.querySelector('#tabs button[data-t=tools]').click()"></div>
+<div id="fbB" class="legend" style="display:none;margin:-6px 0 12px;color:var(--ls);font-weight:700"></div>
+<div id="ballB" class="legend" style="margin:-6px 0 12px"></div>
+<div id="pubB" class="legend" style="display:none;margin:-6px 0 12px"></div>
+<div id="smB" class="legend" style="display:none;margin:-6px 0 12px"></div>
+<div id="pairBar" data-nt style="display:none;margin-bottom:10px"><select id="pairSel" style="font-weight:700"></select></div>
+<div class="tabs" id="trk"><button data-k="m">مسیر محمد</button><button data-k="h" style="display:none">مسیر همت</button><button data-k="f">🤝 دوستانه</button></div>
+<section class="sec on" id="t-add">
+<div class="card wr" id="modeAsk" style="display:none"><h2>🗓 شکل فصل جدید</h2><div class="legend">فصل قبلی تموم شد. فصل بعدی چه شکلی باشه؟</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="margin-top:0" onclick="setMode('path')">🛣 مسیر</button><button class="btn" style="margin-top:0" onclick="setMode('free')">🎮 معمولی (۴۲ بازی)</button></div><div class="legend" style="margin-top:8px">مسیر: تیم‌ها به ترتیب لیست جلو می‌رن. معمولی: هر تیمی رو خودتون انتخاب می‌کنید و فصل ۴۲ بازیه.</div></div>
+  <div class="card">
+    <div class="score"><div class="n" style="color:var(--m)">محمد</div><div class="big" id="live">۰ - ۰</div><div class="n" style="color:var(--h)">همت</div></div>
+  </div>
+  <div class="card">
+    <div class="cols">
+      <div class="m"><div class="who">محمد</div>
+        <label class="f">تیم</label><select id="mT"></select>
+        <label class="f">گل</label><input type="number" id="mG" min="0" max="99" inputmode="numeric" value="0">
+        <label class="f">شوت به سمت دروازه</label><input type="number" id="mS" min="0" max="99" inputmode="numeric" value="0">
+        <label class="sw"><input type="checkbox" id="mW"><span>Sweeper فعال بود</span></label>
+      </div>
+      <div class="h"><div class="who">همت</div>
+        <label class="f">تیم</label><select id="hT"></select>
+        <label class="f">گل</label><input type="number" id="hG" min="0" max="99" inputmode="numeric" value="0">
+        <label class="f">شوت به سمت دروازه</label><input type="number" id="hS" min="0" max="99" inputmode="numeric" value="0">
+        <label class="sw"><input type="checkbox" id="hW"><span>Sweeper فعال بود</span></label>
+      </div>
+    </div>
+    <div id="h2h" data-nt class="legend" style="margin-top:12px;line-height:1.9"></div>
+    <label class="sw" style="margin-top:12px"><input type="checkbox" id="bx"><span>🥅 بازی «گل پشت ۱۸» (Sweeper فقط وقتی این روشنه قابل فعال شدن است)</span></label>
+    <label class="f" style="margin-top:12px">یادداشت بازی (اختیاری)</label><input type="text" id="nt" maxlength="200" placeholder="مثلاً: پنالتی، وقت اضافه، گل دقیقه ۹۰" style="width:100%;font:inherit;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)">
+    <div style="display:flex;gap:6px;margin-top:12px"><button class="btn2" id="rndM" style="flex:1">🎲 تصادفی محمد</button><button class="btn2" id="rndH" style="flex:1">🎲 تصادفی همت</button><button class="btn2" id="rndB" style="flex:1">🎲 هر دو</button></div>
+    <div id="warnBox" style="display:none;margin-top:12px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--dr) 20%,transparent);font-size:13px"></div><button class="btn" id="save">ثبت بازی</button><button class="btn2" id="cancelEdit" style="display:none;width:100%;margin-top:8px">لغو ویرایش</button><button class="btn2" id="undoBtn" style="width:100%;margin-top:8px">↩️ برگشت آخرین بازی</button>
+  </div>
+  <div class="card">
+    <h2 id="progT">مسیر محمد از آلمان تا آخر</h2>
+    <div class="grid" id="prog"></div>
+    <div class="legend">سبز برد · نارنجی مساوی · قرمز باخت · خط‌چین: نوبت بعدی</div>
+  </div>
+</section>
+
+<section class="sec" id="t-log"><div class="card" style="padding:10px"><input id="lq" placeholder="🔎 جستجو: تیم، یادداشت یا تاریخ" style="width:100%;font:inherit;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><select id="lsn" style="width:100%;margin-top:6px"></select><div style="display:flex;gap:6px;margin-top:6px;align-items:center"><select id="lr" style="flex:1"></select><label class="sw" style="margin:0;padding:6px 8px;white-space:nowrap"><input type="checkbox" id="ls"><span>فقط Sweeper</span></label></div><div class="legend" id="lcnt"></div></div><div class="card" id="pmCard" style="display:none;padding:10px"><div id="pmOut"></div></div><div class="card" id="cpCard" style="display:none;padding:10px"><div class="legend">متن خلاصه بازی (کپی شد؛ اگه نشد، انتخاب و کپی کن):</div><textarea id="cpTx" rows="8" style="width:100%;margin-top:6px;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px"></textarea></div><div class="card" id="log"></div></section>
+<section class="sec" id="t-stats"><div class="card" id="form"></div><div class="card" id="stats"></div><div class="card" id="chartCard"></div><div class="card" id="recs"></div><div class="card" id="teamCard"></div></section>
+<section class="sec" id="t-lg"><div class="card" id="lgBox" data-nt></div><div class="card" id="eloBox" data-nt></div></section>
+<section class="sec" id="t-ach"><div class="card" id="achBox"></div></section>
+<section class="sec" id="t-all"><div class="card" id="allCard"></div><div class="card" id="allTr"></div><div class="card" id="allRiv"></div><div class="card" id="allBall"></div><div class="card" id="allClass"></div><div class="card" id="allSeasons"></div><div class="card" id="allTeams" data-nt></div></section>
+<section class="sec" id="t-tools">
+<div class="card" id="lkCard"><h2>🔒 قفل</h2><div class="legend" id="lkInfo"></div><input type="password" id="lkPw" placeholder="رمز" autocomplete="off" style="width:100%;font:inherit;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin-top:10px;direction:ltr"><div style="display:flex;gap:6px;margin-top:8px"><button class="btn2" id="lkMain" style="flex:1"></button><button class="btn2" id="lkChg" style="flex:1">تغییر رمز (با متن بالا)</button><button class="btn2" id="lkDel" style="flex:1">حذف رمز</button></div><div class="legend" id="lkMsg"></div></div>
+<div class="card"><h2>⚙️ تنظیمات</h2><label class="sw" style="margin-top:0"><input type="checkbox" id="hPathCb"><span>مسیر تیم‌ها برای همت هم فعال باشه</span></label><div class="legend">خاموش = همت پیش‌فرض منتخب جهان رو داره. روشن = همت هم مثل محمد از آلمان شروع می‌کنه و تیم بعدیش خودکار انتخاب می‌شه (اگه هر دو روی یه تیم بودند، همت می‌ره به تیم بعدی). همیشه می‌تونی تیم رو دستی هم عوض کنی.</div></div>
+<div class="card" id="pubCard"><h2>☁️ انتشار آنلاین (برای همه)</h2>
+<div class="legend">هر بار بازی ثبت کنی، اطلاعات خودکار روی GitHub منتشر می‌شه و بقیه (که فقط لینک رو باز می‌کنن) همیشه آخرین نسخه رو فقط‌مشاهده می‌بینن. توکن فقط توی همین مرورگر خودت می‌مونه.</div>
+<label class="f">نام کاربری GitHub</label><input type="text" id="ghO" dir="ltr" autocomplete="off">
+<label class="f">نام مخزن (Repository)</label><input type="text" id="ghR" dir="ltr" autocomplete="off">
+<label class="f">شاخه (معمولاً main)</label><input type="text" id="ghB" dir="ltr" value="main" autocomplete="off">
+<label class="f">توکن GitHub (Fine-grained، فقط Contents: Read and write همین مخزن)</label><input type="password" id="ghT" dir="ltr" autocomplete="off" placeholder="github_pat_…">
+<label class="sw"><input type="checkbox" id="ghAuto" checked><span>بعد از هر تغییر خودکار منتشر شود</span></label>
+<div style="display:flex;gap:6px;margin-top:10px"><button class="btn2" id="ghSave" style="flex:1">ذخیره تنظیمات</button><button class="btn2" id="ghPub" style="flex:1">انتشار الان</button><button class="btn2" id="ghPull" style="flex:1">دریافت از آنلاین</button></div>
+<div class="legend" id="ghMsg"></div>
+<div class="legend" id="ghLink"></div></div>
+<div class="card wr"><h2>👥 بازیکن‌های بیشتر</h2><label class="sw" style="margin-top:0"><input type="checkbox" id="xOnCb"><span>فعال‌سازی بازیکن‌های دیگه (دوستان دیگه)</span></label><div class="legend">وقتی روشن باشه، بالای صفحه یه انتخاب‌گر میاد که می‌تونی بین جفت‌های مختلف (مثلاً محمد × علی یا همت × علی) عوض کنی. هر جفت آمار، مسیرها، فصل‌ها و دستاوردهای کاملاً جدا داره.</div><div id="plBox" data-nt style="display:none"></div></div>
+<div class="card wr"><h2>📊 ترتیب قدرت تیم‌ها (برای Elo)</h2><div class="legend">از قوی‌ترین به ضعیف‌ترین، هر تیم در یک خط. اگه تیمی ننوشتی می‌ره آخر لیست. تغییر ترتیب امتیاز ثبت‌شده بازی‌های «⚖️ قدرت تیم» رو عوض نمی‌کنه، ولی Elo و عملکرد تیم‌ها دوباره حساب می‌شن.</div><textarea id="rkTx" rows="9" style="width:100%;margin-top:8px;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px"></textarea><div style="display:flex;gap:6px;margin-top:8px"><button class="btn2" id="rkSave" style="flex:1">ذخیره ترتیب</button><button class="btn2" id="rkDef" style="flex:1">بازگشت به پیش‌فرض</button></div><div class="legend" id="rkMsg"></div></div>
+<div class="card wr"><h2>⚖️ امتیاز قدرت تیم</h2><label class="sw" style="margin-top:0"><input type="checkbox" id="sbCb"><span>اعمال تاثیر قدرت تیم روی امتیاز (فقط بازی‌های جدید)</span></label><div class="legend">وقتی روشن باشه، بازی‌هایی که از این به بعد ثبت می‌شن با قدرت دو تیم هم حساب می‌شن: برد با تیم ضعیف‌تر تا ۱٫۵+ و برد با تیم قوی‌تر تا ۱٫۵−؛ مساوی تا ۰٫۵±؛ باخت بدون تغییر. از اون طرف بازی‌های قبلی تغییر نمی‌کنن. بهتره از شروع فصل جدید روشنش کنی.</div></div>
+<div class="card wr"><h2>🗓 شکل فصل جاری</h2><div class="legend" id="modeInfo"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn2" id="mdPath" style="flex:1" onclick="setMode('path')">🛣 مسیر</button><button class="btn2" id="mdFree" style="flex:1" onclick="setMode('free')">🎮 معمولی</button></div></div>
+<div class="card"><h2>🏆 فصل</h2><div id="seasonInfo" class="legend"></div><button class="btn" id="endS">پایان فصل و شروع فصل جدید</button><button class="btn2 wr" id="unSeason" style="width:100%;margin-top:8px">↩️ بازگرداندن آخرین فصل</button><div class="legend" id="unMsg"></div><div id="seasons"></div></div>
+<div class="card"><h2>🏆 پوستر قهرمان فصل</h2><select id="spSel" style="width:100%;font:inherit;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></select><button class="btn" id="spBtn" style="margin-top:10px">ساخت پوستر قهرمان</button><div id="spOut"></div></div>
+<div class="card"><h2>🖼 پوستر</h2><button class="btn" id="mkPoster" style="margin-top:0">ساخت پوستر</button><div id="posterOut"></div></div>
+<div class="card"><h2>📤 اشتراک‌گذاری خلاصه</h2><button class="btn" id="shareBtn" style="margin-top:0">ساخت و کپی خلاصه</button><textarea id="shareTx" rows="7" style="width:100%;margin-top:10px;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px"></textarea></div>
+<div class="card" id="bkCard"><h2>💾 پشتیبان و بازیابی</h2><button class="btn" id="bkBtn" style="margin-top:0">ساخت پشتیبان و کپی</button><div style="display:flex;gap:6px;margin-top:8px"><button class="btn2" id="bkFile" style="flex:1">⬇️ ذخیره به‌صورت فایل</button><label class="btn2" style="flex:1;text-align:center">📂 انتخاب فایل پشتیبان<input type="file" id="rsFile" style="display:none"></label></div><textarea id="bkTx" rows="5" placeholder="برای بازیابی، متن پشتیبان رو اینجا بچسبون" style="width:100%;margin-top:10px;direction:ltr;font-size:12px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px"></textarea><button class="btn" id="rsBtn" style="background:var(--ls);color:#fff">بازیابی از متن</button><div class="legend" id="bkInfo"></div><div class="legend" id="bkMsg">بازیابی، اطلاعات فعلی رو جایگزین می‌کنه.</div></div>
+</section>
+<section class="sec" id="t-sweep"><div class="card" id="swStats"></div><div class="card" id="sweep"></div></section>
+</main><div id="toast" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--tx);color:var(--bg);padding:12px 14px;border-radius:14px;white-space:pre-line;font-weight:600;text-align:center"></div>
+
+<script>
+var TEAMS=[
+["آلمان","🇩🇪"],["اسپانیا","🇪🇸"],["رومانی","🇷🇴"],["انگلیس","🏴󠁧󠁢󠁥󠁮󠁧󠁿"],["فرانسه","🇫🇷"],["دانمارک","🇩🇰"],["ایتالیا","🇮🇹"],["هلند","🇳🇱"],["نروژ","🇳🇴"],["سوئد","🇸🇪"],["کرواسی","🇭🇷"],
+["یوگسلاوی","🇷🇸"],["بلغارستان","🇧🇬"],["اتریش","🇦🇹"],["پرتغال","🇵🇹"],["اسکاتلند","🏴󠁧󠁢󠁳󠁣󠁴󠁿"],["یونان","🇬🇷"],["بلژیک","🇧🇪"],["ترکیه","🇹🇷"],["ایرلند","🇮🇪"],["ایرلند شمالی","🖐️"],["ولز","🏴󠁧󠁢󠁷󠁬󠁳󠁿"],
+["مراکش","🇲🇦"],["تونس","🇹🇳"],["آفریقای جنوبی","🇿🇦"],["کامرون","🇨🇲"],["نیجریه","🇳🇬"],["مکزیک","🇲🇽"],["آمریکا","🇺🇸"],["جامائیکا","🇯🇲"],["برزیل","🇧🇷"],["کلمبیا","🇨🇴"],["شیلی","🇨🇱"],
+["آرژانتین","🇦🇷"],["پاراگوئه","🇵🇾"],["ژاپن","🇯🇵"],["کره جنوبی","🇰🇷"],["عربستان","🇸🇦"],["ایران","🇮🇷"],["استرالیا","🇦🇺"],["منتخب جهان","🟨"],["منتخب اروپا","🟦"]
+];
+var KEY="we3-mohammad-hemmat",S={matches:[]};
+var HOSTED=/^https?:$/.test(location.protocol),GH=null,ADMIN=true,VIEW=false;
+try{GH=JSON.parse(localStorage.getItem('we3-gh')||'null')}catch(e){}
+try{if(HOSTED&&/[?&]admin(=|&|$)/.test(location.search)){localStorage.setItem('we3-admin','1');history.replaceState(null,'',location.pathname)}
+ADMIN=!HOSTED||localStorage.getItem('we3-admin')==='1'}catch(e){ADMIN=!HOSTED}
+VIEW=!ADMIN;
+var CORRUPT=false;try{var r=localStorage.getItem(VIEW?'we3-view-cache':KEY);if(r)S=JSON.parse(r)}catch(e){CORRUPT=true;try{localStorage.setItem(KEY+'-corrupt',r)}catch(_){}}
+if(!S.matches)S.matches=[];
+function K(t){return (S.pair?S.pair+'/':'')+t}
+function syncS(){S.store=S.store||{};S.sstore=S.sstore||{};var t=K(S.track||'m');S.store[t]=S.matches;S.sstore[t]=S.seasons||[]}
+function switchTrack(k){syncS();S.track=k;try{localStorage.setItem('we3-track',k)}catch(e){}S.matches=S.store[K(k)]||[];S.seasons=S.sstore[K(k)]||[];persist();resetForm();render()}
+function switchPair(p){syncS();S.pair=p;var k=S.track||'m';S.matches=S.store[K(k)]||[];S.seasons=S.sstore[K(k)]||[];persist();resetForm();render()}
+function persist(){if(VIEW)return;syncS();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var fa=function(n){return String(n).replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d]}).replace('.','٫')};
+var tn=function(i){return TEAMS[i][1]+" "+TEAMS[i][0]};
+var WORLD=TEAMS.findIndex(function(t){return t[0]=='منتخب جهان'});
+function fill(sel){sel.innerHTML=TEAMS.map(function(t,i){return '<option value="'+i+'">'+t[1]+' '+t[0]+'</option>'}).join('')}
+fill($("mT"));fill($("hT"));
+
+function nextTeamH(){var p={};S.matches.forEach(function(m){p[m.hT]=1});for(var i=0;i<TEAMS.length;i++){if(!p[i])return i}return 0}
+function nextTeam(){
+  var played={};S.matches.forEach(function(m){played[m.mT]=1});
+  for(var i=0;i<TEAMS.length;i++){if(!played[i])return i}
+  return 0;
+}
+function resetForm(){WARN_OK=false;$("warnBox").style.display="none";editId=null;$("save").textContent="ثبت بازی";$("cancelEdit").style.display="none";
+  if(S.track=='f'||modeOf()=='free'){var lt=S.lastT||[0,WORLD];$("mT").value=lt[0];$("hT").value=lt[1]}else if(S.track=='h'){$("hT").value=nextTeamH();$("mT").value=WORLD}else{$("mT").value=nextTeam();$("hT").value=WORLD}
+  ["mG","hG","mS","hS"].forEach(function(i){$(i).value=0});
+  $("mW").checked=false;$("hW").checked=false;$("nt").value="";$("bx").checked=!!S.bxLast;bxSync();live();
+}
+function live(){$("live").innerHTML='<span>'+fa($("mG").value||0)+'</span><span>-</span><span>'+fa($("hG").value||0)+'</span>'}
+["mG","hG"].forEach(function(i){$(i).addEventListener("input",live)});
+
+$("save").onclick=function(){if(LK())return;if(!warnOk())return;PREV=bKeys();S.bxLast=$("bx").checked;S.lastT=[+$("mT").value,+$("hT").value];
+  var g=function(i){return Math.min(99,Math.max(0,parseInt($(i).value)||0))};
+  var nm={id:Date.now(),mT:+$("mT").value,hT:+$("hT").value,mG:g("mG"),hG:g("hG"),mS:g("mS"),hS:g("hS"),mW:$("bx").checked&&$("mW").checked,hW:$("bx").checked&&$("hW").checked,bx:$("bx").checked,sb:(editId?((S.matches.find(function(x){return x.id===editId})||{}).sb||0):(S.sbOn?1:0)),nt:($("nt").value||"").trim().slice(0,200)};
+  if(nm.sb){var od=editId?S.matches.find(function(x){return x.id===editId}):null;nm.sbv=(od&&od.sbv&&od.mT==nm.mT&&od.hT==nm.hT&&res(od,1)==res(nm,1))?od.sbv:[sbCalc(nm,1),sbCalc(nm,0)]}
+  if(editId){var ix=S.matches.findIndex(function(x){return x.id===editId});if(ix>-1){nm.id=editId;S.matches[ix]=nm}}else S.matches.push(nm);
+  persist();resetForm();render();
+};
+
+document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
+  document.querySelectorAll(".sec").forEach(function(s){s.classList.toggle("on",s.id==="t-"+b.dataset.t)});
+}});
+
+function del(id){
+  
+  S.matches=S.matches.filter(function(m){return m.id!==id});persist();resetForm();render();
+}
+var pending=null;
+function askDel(id){if(LK())return;
+  if(pending===id){del(id);pending=null}else{pending=id;render();}
+}
+
+function render(){
+  var M=S.matches;
+  // progress
+  var last={};M.forEach(function(m){last[m.mT]=m});
+  var nx=nextTeam();
+  $("prog").innerHTML=TEAMS.map(function(t,i){
+    var m=last[i],c="";
+    if(m){c=m.mG>m.hG?"w":m.mG<m.hG?"l":"d"}
+    if(!m&&i===nx)c="next";
+    return '<div class="chip '+c+'">'+t[1]+'<br>'+t[0]+(m?'<b>'+fa(m.mG)+' - '+fa(m.hG)+'</b>':'')+'</div>';
+  }).join('');
+  // log
+  if(!LM().length){$("log").innerHTML='<div class="empty">هنوز بازی‌ای ثبت نشده</div>'}
+  else $("log").innerHTML=LM().slice().reverse().map(function(m,k){
+    var n=LM().length-k;if(!logOk(m))return '';
+    return '<div class="mt"><div class="top"><div>'+fa(n)+'. <span style="color:var(--m)">'+tn(m.mT)+'</span> × <span style="color:var(--h)">'+tn(m.hT)+'</span></div><div class="sc">'+fa(m.mG)+' - '+fa(m.hG)+'</div></div>'
+    +'<div class="legend" style="margin:2px 0">📅 '+fdate(m.id)+(m.nt?' · 📝 '+esc(m.nt):'')+eloTag(m)+ballTag(m)+'</div>'+'<div class="top"><div><span class="tag">شوت محمد '+fa(m.mS)+'</span><span class="tag">شوت همت '+fa(m.hS)+'</span>'
+    +(m.sb?'<span class="tag">⚖️ قدرت تیم</span>':'')+(m.bx?'<span class="tag">🥅 پشت ۱۸</span>':'')+(m.mW?'<span class="tag s">Sweeper محمد ('+TEAMS[m.mT][0]+')</span>':'')
+    +(m.hW?'<span class="tag s">Sweeper همت ('+TEAMS[m.hT][0]+')</span>':'')
+    +'</div><span style="white-space:nowrap"><button class="btn2" onclick="cpM('+m.id+')">📋</button> <button class="btn2" onclick="pmM('+m.id+')">🖼</button> </span><span class="wr" style="white-space:nowrap"><button class="btn2" onclick="editM('+m.id+')">ویرایش</button> <button class="btn2" onclick="askDel('+m.id+')">'+(pending===m.id?'مطمئنی؟ دوباره بزن':'حذف')+'</button></span></div></div>';
+  }).join('');
+  // stats
+  var a={mw:0,d:0,hw:0,mg:0,hg:0,ms:0,hs:0,msw:0,hsw:0,mp:0,hp:0};
+  M.forEach(function(m){
+    if(m.mG>m.hG)a.mw++;else if(m.mG<m.hG)a.hw++;else a.d++;
+    a.mg+=m.mG;a.hg+=m.hG;a.ms+=m.mS;a.hs+=m.hS;if(m.mW)a.msw++;if(m.hW)a.hsw++;
+  });
+  var row=function(l,x,y){return '<div class="stat"><div class="v m">'+fa(x)+'</div><div class="l">'+l+'</div><div class="v h">'+fa(y)+'</div></div>'};
+  var acc=function(g,s){return s?Math.round(g/s*100)+'٪':'—'};
+  $("stats").innerHTML='<div class="stat"><div class="v m">محمد</div><div class="l">'+fa(M.length)+' بازی</div><div class="v h">همت</div></div>'
+    +row("برد",a.mw,a.hw)+row("🏆 امتیاز",tot(M).mp,tot(M).hp)+row("🎯 امتیاز ساده (برد ۳ · مساوی ۱ · باخت ۰)",3*tot(M).mw+tot(M).d,3*tot(M).hw+tot(M).d)+row("🧤 کلین‌شیت",tot(M).cm,tot(M).ch)+row("💥 برد با ۳+ گل اختلاف",tot(M).bm,tot(M).bh)+row("🌍 شکست منتخب جهان با تیم‌های ضعیف",tot(M).um,tot(M).uh)+row("مساوی",a.d,a.d)+row("گل زده",a.mg,a.hg)+row("گل خورده",a.hg,a.mg)
+    +row("شوت به سمت دروازه",a.ms,a.hs)
+    +'<div class="stat"><div class="v m">'+fa(acc(a.mg,a.ms)).replace(/[0-9]/g,function(d){return fa(d)})+'</div><div class="l">گل به شوت</div><div class="v h">'+acc(a.hg,a.hs).replace(/\d/g,function(d){return fa(d)})+'</div></div>'
+    +row("دفعات استفاده از Sweeper",a.msw,a.hsw)
+    +'<div class="legend" style="margin-top:12px;line-height:1.9"><b>نحوه امتیازدهی:</b><br>برد = ۳ امتیاز<br>مساوی = ۱ امتیاز برای هر دو (با فعال بودن Sweeper: ۰٫۷۵ برای همون نفر)<br>برد با فعال بودن Sweeper (توسط برنده) = ۲٫۵ امتیاز به‌جای ۳<br>باخت = ۰ امتیاز<br>⚖️ قدرت تیم (فقط بازی‌های ثبت‌شده بعد از فعال‌سازیش): برد با تیم ضعیف‌تر تا ۱٫۵+ و با تیم قوی‌تر تا ۱٫۵−، مساوی تا ۰٫۵±، باخت بدون تغییر (متناسب با فاصله قدرت دو تیم). جایزه «شکست منتخب جهان» در این بازی‌ها جایگزین این می‌شه<br><b>جایزه‌ها:</b><br>💥 برد با ۳ گل اختلاف: ۰٫۵+ امتیاز، با ۵ گل اختلاف یا بیشتر: ۱+ امتیاز<br>🧤 هر ۳ کلین‌شیت (بدون گل خوردن): ۰٫۵+ امتیاز<br>🧤 ۳ کلین‌شیت پشت‌سرهم: ۱+ امتیاز (با هر ۳ تای پیاپی)<br>🔥 ۵ برد پشت‌سرهم: ۱+ امتیاز (با هر ۵ تای پیاپی)<br>🌍 بردن منتخب جهان با یونان، اسکاتلند، ایرلند شمالی، ایرلند، ترکیه، مراکش، ژاپن، کره جنوبی، ایران، عربستان، استرالیا، پاراگوئه یا آمریکا: ۰٫۵+ امتیاز</div>';
+  // sweeper
+  var sw=[];M.forEach(function(m,i){
+    if(m.mW)sw.push({who:"محمد",c:"var(--m)",t:m.mT,n:i+1,m:m,me:true});
+    if(m.hW)sw.push({who:"همت",c:"var(--h)",t:m.hT,n:i+1,m:m,me:false});
+  });
+  $("sweep").innerHTML=!sw.length?'<div class="empty">تا حالا Sweeper ثبت نشده</div>':sw.reverse().map(function(s){
+    var my=s.me?s.m.mG:s.m.hG,op=s.me?s.m.hG:s.m.mG;
+    var res=my>op?'برد':my<op?'باخت':'مساوی';
+    return '<div class="mt"><div class="top"><div><b style="color:'+s.c+'">'+s.who+'</b> با '+tn(s.t)+'<br><span class="tag">بازی '+fa(s.n)+'</span></div><div class="sc">'+fa(my)+' - '+fa(op)+'<div style="font-size:12px;font-weight:600;text-align:left">'+res+'</div></div></div></div>';
+  }).join('');
+}
+S.seasons=S.seasons||[];S.target=S.target||50;
+function res(m,me){var a=me?m.mG:m.hG,b=me?m.hG:m.mG;return a>b?'w':a<b?'l':'d'}
+function pt(m,me){var r=res(m,me);return r=='w'?((me?m.mW:m.hW)?2.5:3):r=='d'?((me?m.mW:m.hW)?0.75:1):0}
+var BI=['یونان','اسکاتلند','ایرلند شمالی','ایرلند','ترکیه','مراکش','ژاپن','کره جنوبی','ایران','عربستان','استرالیا','پاراگوئه','آمریکا'].map(function(n){return TEAMS.findIndex(function(t){return t[0]==n})});
+function bonus(m,me){if(res(m,me)!='w')return 0;var b=0,d=me?m.mG-m.hG:m.hG-m.mG,own=me?m.mT:m.hT,op=me?m.hT:m.mT;if(d>=5)b+=1;else if(d>=3)b+=0.5;if(!m.sb&&op==WORLD&&BI.indexOf(own)>-1)b+=0.5;return b}
+function ptsArr(M,me){var cs=0,cc=0,ws=0;return M.map(function(m){var r=res(m,me),p=pt(m,me)+bonus(m,me)+sbAdj(m,me);if((me?m.hG:m.mG)==0){cs++;cc++;if(cs%3==0)p+=0.5;if(cc%3==0)p+=1}else cc=0;if(r=='w'){ws++;if(ws%5==0)p+=1}else ws=0;return p})}
+function tot(M){var o={mp:0,hp:0,mg:0,hg:0,ms:0,hs:0,mw:0,hw:0,d:0,cm:0,ch:0,bm:0,bh:0,um:0,uh:0};M.forEach(function(m){o.mg+=m.mG;o.hg+=m.hG;o.ms+=m.mS;o.hs+=m.hS;var r=res(m,1);if(r=='w')o.mw++;else if(r=='l')o.hw++;else o.d++;if(m.hG==0)o.cm++;if(m.mG==0)o.ch++;if(m.mG-m.hG>=3)o.bm++;if(m.hG-m.mG>=3)o.bh++;if(r=='w'&&m.hT==WORLD&&BI.indexOf(m.mT)>-1)o.um++;if(r=='l'&&m.mT==WORLD&&BI.indexOf(m.hT)>-1)o.uh++});o.mp=ptsArr(M,1).reduce(function(s,v){return s+v},0);o.hp=ptsArr(M,0).reduce(function(s,v){return s+v},0);return o}
+var IC={w:'✅',d:'➖',l:'❌'};
+function formStr(M,me){return M.slice(-5).map(function(m){return IC[res(m,me)]}).join(' ')||'—'}
+function streak(M,me){var s=0,t=null;for(var i=M.length-1;i>=0;i--){var r=res(M[i],me);if(t===null)t=r;if(r!==t)break;s++}return t&&s>1?(t=='w'?'🔥 '+fa(s)+' برد پیاپی':t=='l'?'🥶 '+fa(s)+' باخت پیاپی':'➖ '+fa(s)+' مساوی پیاپی'):''}
+function bar(c,p,v,n){return '<div style="margin-top:8px;font-size:13px">'+n+' — '+fa(v)+' امتیاز'+(p>=100?' 🏆':'')+'</div><div style="height:10px;background:var(--chip);border-radius:6px"><div style="height:100%;width:'+p+'%;background:var(--'+c+');border-radius:6px"></div></div>'}
+function ml(m,i){return 'بازی '+fa(i+1)+': '+tn(m.mT)+' '+fa(m.mG)+' - '+fa(m.hG)+' '+tn(m.hT)}
+function rc(t,v){return '<div class="mt"><b>'+t+'</b><br><span class="legend">'+v+'</span></div>'}
+function render2(){
+ var M=S.matches,T=tot(M),W=320,H=150,P=18,n=M.length;
+ $('form').innerHTML='<h2>🔥 فرم ۵ بازی آخر</h2><div class="stat"><div class="v m" style="font-size:14px">'+formStr(M,1)+'</div><div class="l">محمد | همت</div><div class="v h" style="font-size:14px">'+formStr(M,0)+'</div></div><div class="stat"><div class="l">'+streak(M,1)+'</div><div class="l">استریک</div><div class="l">'+streak(M,0)+'</div></div><h2 style="margin-top:12px">🎯 اولین نفری که به <input type="number" id="tg" value="'+S.target+'" style="width:72px;display:inline-block;padding:3px"> امتیاز برسه فصل رو می‌بره</h2>'+bar('m',Math.min(100,T.mp/S.target*100),T.mp,'محمد')+bar('h',Math.min(100,T.hp/S.target*100),T.hp,'همت');
+ $('tg').onchange=function(){if(LK())return;S.target=Math.max(1,parseInt(this.value)||50);persist();render2()};
+ if(n<2){$('chartCard').innerHTML='<h2>📈 روند امتیاز</h2><div class="empty">بعد از ۲ بازی نمودار نمایش داده می‌شود</div>'}else{
+  var a=[0],b=[0];var pa=ptsArr(M,1),pb=ptsArr(M,0);M.forEach(function(m,i){a.push(a[i]+pa[i]);b.push(b[i]+pb[i])});
+  var mx=Math.max(a[n],b[n],1);
+  var ln=function(arr,c){return '<polyline fill="none" stroke="var(--'+c+')" stroke-width="2.5" stroke-linejoin="round" points="'+arr.map(function(v,i){return (P+i*(W-2*P)/n).toFixed(1)+','+(H-P-v*(H-2*P)/mx).toFixed(1)}).join(' ')+'"/>'};
+  $('chartCard').innerHTML='<h2>📈 روند امتیاز</h2><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;direction:ltr"><line x1="'+P+'" y1="'+(H-P)+'" x2="'+(W-P)+'" y2="'+(H-P)+'" stroke="var(--bd)"/>'+ln(a,'m')+ln(b,'h')+'<text x="'+P+'" y="12" font-size="10" fill="var(--mut)">'+mx+'</text></svg><div class="legend"><span style="color:var(--m)">● محمد</span> &nbsp; <span style="color:var(--h)">● همت</span> (امتیاز تجمعی بازی به بازی)</div>'}
+ if(!n){$('recs').innerHTML='<h2>🏅 رکوردها</h2><div class="empty">هنوز بازی‌ای نیست</div>'}else{
+  var bm=null,mg=null,ba=null,lk=null,mxs=null,mns=null,sw={1:[0,0,0,0],0:[0,0,0,0]};
+  M.forEach(function(m,i){var d=Math.abs(m.mG-m.hG),g=m.mG+m.hG;if(!bm||d>bm.d)bm={d:d,m:m,i:i};if(!mg||g>mg.g)mg={g:g,m:m,i:i};
+   [[1,m.mG,m.mS,m.mW],[0,m.hG,m.hS,m.hW]].forEach(function(p){var ac=p[2]?p[1]/p[2]:0,w=res(m,p[0])=='w'?1:0,k=p[3]?0:2;if(p[2]>=3&&(!ba||ac>ba.ac))ba={ac:ac,me:p[0],i:i,g:p[1],s:p[2]};var x=p[2]-p[1];if(!lk||x>lk.x)lk={x:x,me:p[0],i:i,g:p[1],s:p[2]};if(!mxs||p[2]>mxs.s)mxs={s:p[2],me:p[0],i:i};if(!mns||p[2]<mns.s)mns={s:p[2],me:p[0],i:i};sw[p[0]][k]++;sw[p[0]][k+1]+=w})});
+  var nm=function(me){return me?'محمد':'همت'};
+  var sl=function(me){var s=sw[me];return nm(me)+': با Sweeper '+fa(s[1])+' برد از '+fa(s[0])+' بازی | بدون Sweeper '+fa(s[3])+' برد از '+fa(s[2])+' بازی'};
+  $('recs').innerHTML='<h2>🏅 رکوردها</h2>'+rc('💥 بیشترین اختلاف گل ('+fa(bm.d)+')',ml(bm.m,bm.i))+rc('🎆 پرگل‌ترین بازی ('+fa(mg.g)+' گل)',ml(mg.m,mg.i))
+   +(ba?rc('🎯 بهترین دقت شوت: '+nm(ba.me)+' ('+fa(Math.round(ba.ac*100))+'٪)',fa(ba.g)+' گل از '+fa(ba.s)+' شوت — بازی '+fa(ba.i+1)):'')
+   +rc('😭 بدشانس‌ترین: '+nm(lk.me),fa(lk.s)+' شوت و فقط '+fa(lk.g)+' گل — بازی '+fa(lk.i+1))
+   +rc('🔫 بیشترین شوت به سمت دروازه: '+nm(mxs.me)+' ('+fa(mxs.s)+')',ml(M[mxs.i],mxs.i))+rc('🧊 کمترین شوت به سمت دروازه: '+nm(mns.me)+' ('+fa(mns.s)+')',ml(M[mns.i],mns.i))
+   +worstRows(M)+rc('🧹 تاثیر Sweeper',sl(1)+'<br>'+sl(0));
+ }
+ $('progT').textContent=S.track=='h'?'مسیر همت از آلمان تا منتخب‌ها':'مسیر محمد از آلمان تا منتخب‌ها';
+ if(S.track=='h'){var lh2={};M.forEach(function(m){lh2[m.hT]=m});var nh2=nextTeamH();$('prog').innerHTML=TEAMS.map(function(t,i){var m=lh2[i],c='';if(m)c=res(m,0);if(!m&&i===nh2)c='next';return '<div class="chip '+c+'">'+t[1]+'<br>'+t[0]+(m?'<b>'+fa(m.hG)+' - '+fa(m.mG)+'</b>':'')+'</div>'}).join('')}
+ document.querySelector('#trk [data-k=h]').style.display=S.hPath?'':'none';$('prog').closest('.card').style.display=modeOf()=='free'?'none':'';
+ document.querySelectorAll('#trk button').forEach(function(b){b.classList.toggle('on',b.dataset.k==(S.track||'m'));b.onclick=function(){if((S.track||'m')!=b.dataset.k)switchTrack(b.dataset.k)}});
+ $('hPathCb').closest('.card').querySelector('.legend').textContent='خاموش = فقط مسیر محمد. روشن = یه تب «مسیر همت» بالای صفحه ظاهر می‌شه. اون مسیر آمار، امتیاز، رکورد، نمودار و فصل‌های کاملاً جدا داره و تیم محمد توش پیش‌فرض منتخب جهانه. هر دو می‌تونن یه تیم رو انتخاب کنن و منتخب جهان و اروپا هم تو مسیر هستن.';
+ $('hPathCb').checked=!!S.hPath;
+ $('hPathCb').onchange=function(){if(LK()){this.checked=!!S.hPath;return}S.hPath=this.checked;if(!S.hPath&&S.track=='h'){switchTrack('m');return}persist();render()};
+ $('teamCard').innerHTML=teamTable(M,1,'محمد')+'<div style="height:16px"></div>'+teamTable(M,0,'همت')+'<div class="legend">امتیاز هر تیم بدون جایزه‌های کلین‌شیت و پشت‌سرهم حساب می‌شه.</div>';
+ var sc=S.seasons.length;
+ $('seasonInfo').textContent='فصل جاری: '+fa(sc+1)+' · '+fa(n)+' بازی ثبت شده';
+ $('seasons').innerHTML=sc?'<h2 style="margin-top:14px">آرشیو فصل‌ها</h2>'+S.seasons.slice().reverse().map(function(s){return rc('فصل '+fa(s.n)+' — قهرمان: '+s.champ+' 👑','محمد '+fa(s.mp)+' امتیاز | همت '+fa(s.hp)+' امتیاز · '+fa(s.matches.length)+' بازی')}).join(''):'';
+}
+function addT(a,b){for(var k in b)a[k]=(a[k]||0)+b[k];return a}
+function renderAll(){
+ var tr=[['m','مسیر محمد'],['h','مسیر همت'],['f','🤝 دوستانه']],G={},cnt={},sw=[0,0],cp=[0,0],n=0,A={};
+ syncS();
+ tr.forEach(function(k){var M0=S.store[K(k[0])]||[],se=S.sstore[K(k[0])]||[],ls=se.map(function(s){return s.matches}).concat([M0]),T={},c=0;
+  ls.forEach(function(l){addT(T,tot(l));c+=l.length;l.forEach(function(m){if(m.mW)sw[0]++;if(m.hW)sw[1]++})});
+  se.forEach(function(s){if(s.champ=='محمد')cp[0]++;else if(s.champ=='همت')cp[1]++});
+  G[k[0]]=T;cnt[k[0]]=c;n+=c;addT(A,T)});
+ var r3=function(l,x,y){return '<div class="stat"><div class="v m">'+fa(x)+'</div><div class="l">'+l+'</div><div class="v h">'+fa(y)+'</div></div>'};
+ var lead=A.mp>A.hp?'👑 محمد جلوئه':A.mp<A.hp?'👑 همت جلوئه':'🤝 مساوی‌ان';
+ $('allCard').innerHTML='<h2>📊 آمار کل همه مسیرها</h2><div class="stat"><div class="v m">محمد</div><div class="l">'+fa(n)+' بازی</div><div class="v h">همت</div></div>'
+  +r3('🏆 امتیاز کل',A.mp,A.hp)+r3('🎯 امتیاز ساده (۳-۱-۰)',3*A.mw+A.d,3*A.hw+A.d)+r3('برد',A.mw,A.hw)+r3('مساوی',A.d,A.d)+r3('گل زده',A.mg,A.hg)+r3('گل خورده',A.hg,A.mg)+r3('شوت به سمت دروازه',A.ms,A.hs)
+  +r3('🧤 کلین‌شیت',A.cm,A.ch)+r3('💥 برد با ۳+ گل اختلاف',A.bm,A.bh)+r3('🌍 شکست منتخب جهان با تیم‌های ضعیف',A.um,A.uh)
+  +r3('🧹 دفعات Sweeper',sw[0],sw[1])+r3('👑 قهرمانی فصل',cp[0],cp[1])
+  +'<div style="text-align:center;font-weight:800;font-size:18px;margin-top:12px">'+(n?lead:'هنوز بازی‌ای ثبت نشده')+'</div>';
+ $('allTr').innerHTML='<h2>تفکیک مسیرها</h2>'+tr.map(function(k){var T=G[k[0]];return '<div class="stat"><div class="v m">'+fa(T.mp)+'</div><div class="l">'+k[1]+'<br>'+fa(cnt[k[0]])+' بازی</div><div class="v h">'+fa(T.hp)+'</div></div>'}).join('')+'<div class="legend">امتیاز هر مسیر مستقل محاسبه می‌شه (شامل فصل‌های آرشیوشده) و اینجا جمع زده می‌شه.</div>';
+}
+var editId=null;
+function editM(id){if(LK())return;var m=S.matches.find(function(x){return x.id===id});if(!m)return;editId=id;$("mT").value=m.mT;$("hT").value=m.hT;$("mG").value=m.mG;$("hG").value=m.hG;$("mS").value=m.mS;$("hS").value=m.hS;$("mW").checked=!!m.mW;$("hW").checked=!!m.hW;$("nt").value=m.nt||"";$("bx").checked=(m.bx===undefined)?!!(m.mW||m.hW):!!m.bx;$("mW").disabled=$("hW").disabled=!$("bx").checked;live();h2hUpd();$("save").textContent="ذخیره ویرایش";$("cancelEdit").style.display="block";document.querySelector('#tabs button[data-t=add]').click();window.scrollTo(0,0)}
+$("cancelEdit").onclick=function(){resetForm()};
+var TS={c:'p',d:-1};
+function setTS(c){if(TS.c==c)TS.d*=-1;else{TS.c=c;TS.d=-1}render()}
+function TH(){return [['n','بازی'],['w','برد'],['d','مساوی'],['l','باخت'],['g','گل'],['sh','شوت'],['p','امتیاز'],['r','قدرت تیم'],['pf','عملکرد']].map(function(a){return '<td style="cursor:pointer;white-space:nowrap" onclick="setTS(\''+a[0]+'\')">'+a[1]+(TS.c==a[0]?(TS.d<0?' ▼':' ▲'):'')+'</td>'}).join('')}
+function fdShort(id){try{return new Date(id).toLocaleDateString('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'})}catch(e){return new Date(id).toLocaleDateString()}}
+function teamTable(M,me,nm){
+ var d={};M.forEach(function(m){var t=me?m.mT:m.hT,r=res(m,me),o=d[t]=d[t]||{n:0,w:0,d:0,l:0,gf:0,ga:0,sh:0,p:0,pf:0};var ea=expT(m);o.pf+=(r=='w'?1:r=='d'?0.5:0)-(me?ea:1-ea);o.n++;o[r]++;o.gf+=me?m.mG:m.hG;o.ga+=me?m.hG:m.mG;o.sh+=me?m.mS:m.hS;o.p+=pt(m,me)+bonus(m,me)+sbAdj(m,me)});
+ var kf={n:function(t){return d[t].n},w:function(t){return d[t].w},d:function(t){return d[t].d},l:function(t){return d[t].l},g:function(t){return d[t].gf-d[t].ga},sh:function(t){return d[t].sh},p:function(t){return d[t].p},r:function(t){return -rankArr().indexOf(+t)},pf:function(t){return d[t].pf}},sf=kf[TS.c]||kf.p;
+ var k=Object.keys(d).sort(function(a,b){return (sf(b)-sf(a))*(-TS.d)||d[b].p-d[a].p||(d[b].gf-d[b].ga)-(d[a].gf-d[a].ga)});
+ if(!k.length)return '<h2>🧠 تیم‌های '+nm+'</h2><div class="empty">هنوز بازی‌ای نیست</div>';
+ return '<h2>🧠 تیم‌های '+nm+'</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr style="color:var(--mut)"><td style="text-align:right">تیم</td>'+TH()+'</tr>'+k.map(function(t){var o=d[t];return '<tr style="border-top:1px solid var(--bd)"><td style="text-align:right;white-space:nowrap">'+tn(+t)+'</td><td>'+fa(o.n)+'</td><td>'+fa(o.w)+'</td><td>'+fa(o.d)+'</td><td>'+fa(o.l)+'</td><td style="direction:ltr">'+fa(o.gf)+'-'+fa(o.ga)+'</td><td>'+fa(o.sh)+'</td><td><b>'+fa(o.p)+'</b></td><td>#'+fa(rankArr().indexOf(+t)+1)+'</td><td style="direction:ltr;color:var(--'+(o.pf>0.005?'ok':o.pf<-0.005?'ls':'mut')+')"><b>'+(o.pf>0?'+':'')+fa(Math.round(o.pf*100)/100)+'</b></td></tr>'}).join('')+'</table></div>'+(nm=='همت'?'<div class="legend">قدرت تیم = جایگاه تیم در لیست قدرت (#۱ = قوی‌ترین). عملکرد = جمع (نتیجه واقعی − نتیجه مورد انتظار از قدرت دو تیم (نه Elo بازیکن))؛ برد=۱، مساوی=۰٫۵، باخت=۰. مثبت یعنی بهتر از انتظار، منفی یعنی ضعیف‌تر.</div>':'')}
+var UNL=false;try{var _u=JSON.parse(localStorage.getItem('we3u')||'null');UNL=!!(S.pw&&_u&&_u.h===S.pw&&Date.now()-_u.t<864e5)}catch(e){}
+function LK(){return VIEW||(!!S.pw&&!UNL)}
+async function hp(p){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('we3:'+p));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){var h=5381;for(var i=0;i<p.length;i++)h=((h<<5)+h+p.charCodeAt(i))|0;return 'f'+h}}
+function ss(v){try{if(v)localStorage.setItem('we3u',JSON.stringify({h:v,t:Date.now()}));else localStorage.removeItem('we3u')}catch(e){}}
+function lkMsg(t){$('lkMsg').textContent=t}
+$('lkMain').onclick=async function(){var v=$('lkPw').value;
+ if(!S.pw){if(v.length<4){lkMsg('رمز حداقل ۴ کاراکتر باشه');return}S.pw=await hp(v);UNL=true;ss(S.pw);persist();$('lkPw').value='';lkMsg('✅ رمز تنظیم شد. یه پشتیبان جدید بگیر تا رمز توش باشه.');render();return}
+ if(LK()){var h=await hp(v);if(h===S.pw){UNL=true;ss(S.pw);$('lkPw').value='';lkMsg('✅ قفل باز شد')}else lkMsg('❌ رمز اشتباهه');render();return}
+ UNL=false;ss(null);lkMsg('🔒 قفل شد');render()};
+$('lkChg').onclick=async function(){if(LK())return;var v=$('lkPw').value;if(v.length<4){lkMsg('رمز جدید رو توی کادر بالا بنویس (حداقل ۴ کاراکتر)');return}S.pw=await hp(v);ss(S.pw);persist();$('lkPw').value='';lkMsg('✅ رمز عوض شد. پشتیبان جدید بگیر.');render()};
+$('lkDel').onclick=function(){if(LK())return;if(!this.dataset.c){this.dataset.c='1';this.textContent='مطمئنی؟ دوباره بزن';return}delete S.pw;UNL=false;ss(null);persist();this.dataset.c='';this.textContent='حذف رمز';lkMsg('رمز حذف شد');render()};
+function applyLock(){var L=LK();document.body.classList.toggle('lk',L);
+ [$('save').closest('.card'),$('live').closest('.card'),$('endS'),$('hPathCb').closest('.card')].forEach(function(e){e.style.display=L?'none':''});
+ var tg=$('tg');if(tg)tg.disabled=L;
+ $('lkB').style.display=L?'block':'none';
+ $('lkInfo').textContent=!S.pw?'قفل خاموشه و هر کسی می‌تونه ثبت و ویرایش کنه. با تنظیم رمز، صفحه همیشه فقط‌مشاهده باز می‌شه و ثبت، ویرایش و حذف فقط با رمز ممکنه.':L?'🔒 صفحه قفله (فقط‌مشاهده). برای ثبت و ویرایش رمز رو وارد کن.':'🔓 قفل بازه. بعد از اتمام کار «قفل کن» رو بزن.';
+ $('lkMain').textContent=!S.pw?'تنظیم رمز':L?'باز کردن قفل':'قفل کن';
+ var on=S.pw&&!L;$('lkChg').style.display=on?'':'none';$('lkDel').style.display=on?'':'none'}
+var PREV=null,ACHF='all';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ensureP(){if(!S.players){S.players=[{id:0,n:'محمد'},{id:1,n:'همت'}];S.pc=2}if(S.pair==null)S.pair=''}
+function pName(id){var p=S.players.find(function(x){return x.id==id});return p?p.n:'?'}
+function pIds(){return S.pair?S.pair.split('-').map(Number):[0,1]}
+function pKey(a,b){a=+a;b=+b;var k=a<b?a+'-'+b:b+'-'+a;return k=='0-1'?'':k}
+function pNames(){var k=pIds();return [pName(k[0]),pName(k[1])]}
+function tr(s){var n=pNames();if(n[0]=='محمد'&&n[1]=='همت')return s;return String(s).replace(/محمد|همت/g,function(m){return m=='محمد'?n[0]:n[1]})}
+function trDom(){var n=pNames(),def=(n[0]=='محمد'&&n[1]=='همت'),w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT,null),a=[];
+ while(w.nextNode())a.push(w.currentNode);
+ a.forEach(function(x){var p=x.parentNode;if(!p||p.nodeName=='TEXTAREA'||p.nodeName=='SCRIPT'||p.nodeName=='STYLE'||p.nodeName=='OPTION'||(p.closest&&p.closest('[data-nt]')))return;if(x.__o===undefined||x.__t!==x.nodeValue)x.__o=x.nodeValue;var o=def?x.__o:tr(x.__o);x.__t=o;if(x.nodeValue!==o)x.nodeValue=o})}
+function renderPairs(){var on=!!S.xOn,P=S.players;$('pairBar').style.display=on?'block':'none';
+ var o='';for(var i=0;i<P.length;i++)for(var j=i+1;j<P.length;j++){var k=pKey(P[i].id,P[j].id);o+='<option value="'+k+'"'+(k==S.pair?' selected':'')+'>'+esc(P[i].n)+' × '+esc(P[j].n)+'</option>'}
+ $('pairSel').innerHTML=o;$('xOnCb').checked=on;$('sbCb').checked=!!S.sbOn;$('plBox').style.display=on?'block':'none';
+ if(on){$('plBox').innerHTML='<div class="legend" style="margin-top:10px">بازیکن‌ها:</div>'+P.map(function(p){return '<div class="top" style="margin-top:6px;display:flex;justify-content:space-between;align-items:center"><span>'+esc(p.n)+'</span>'+(p.id>1?'<button class="btn2" onclick="delPl('+p.id+')">حذف</button>':'')+'</div>'}).join('')+'<div style="display:flex;gap:6px;margin-top:10px"><input id="plName" maxlength="20" placeholder="اسم دوست جدید" style="flex:1;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><button class="btn2" id="plAdd">افزودن</button></div><div class="legend" id="plMsg"></div>';$('plAdd').onclick=addPl}}
+$('pairSel').onchange=function(){switchPair(this.value)};
+$('xOnCb').onchange=function(){if(LK()){this.checked=!!S.xOn;return}S.xOn=this.checked;if(!S.xOn&&S.pair){switchPair('');return}persist();render()};
+function addPl(){if(LK())return;var v=($('plName').value||'').trim();if(!v){$('plMsg').textContent='اسم رو بنویس';return}if(S.players.some(function(p){return p.n==v})){$('plMsg').textContent='این اسم قبلاً وجود داره';return}S.players.push({id:S.pc++,n:v});persist();render()}
+function delPl(id){if(LK())return;syncS();var used=false;for(var k in S.store){var pk=k.indexOf('/')>0?k.split('/')[0]:'0-1';if(pk.split('-').map(Number).indexOf(id)>-1&&((S.store[k]||[]).length||(S.sstore[k]||[]).length))used=true}
+ if(used){$('plMsg').textContent='این بازیکن بازی یا فصل ثبت‌شده داره و حذف نمی‌شه';return}
+ S.players=S.players.filter(function(p){return p.id!=id});if(S.pair&&pIds().indexOf(id)>-1){switchPair('');return}persist();render()}
+var TRN={m:'مسیر محمد',h:'مسیر همت',f:'دوستانه'},WIN_T=[5,10,20,40,70,100],GIANTS=['منتخب جهان','منتخب اروپا','برزیل','فرانسه','نیجریه','آرژانتین'];
+function tIdx(n){return TEAMS.findIndex(function(t){return t[0]==n})}
+var BD=[];function bd(g,ic,nm,ds,f,once,pr){BD.push({g:g,ic:ic,nm:nm,ds:ds,f:f,once:once,pr:pr})}
+bd('🧤 دفاع','🧤','اولین کلین‌شیت','اولین بازی‌ای که گلی نخوری',function(p){return p.ga==0},1);
+[[5,'⚽','گلزن'],[10,'🌧️','گل‌باران'],[15,'🌊','سونامی گل'],[20,'😈','متجاوز']].forEach(function(a){bd('⚽ گلزنی',a[1],a[2],'زدن '+fa(a[0])+' گل یا بیشتر در یک بازی',function(p){return p.gf>=a[0]},0,{m:function(p){return p.gf},t:a[0],dir:'max',inc:1})});
+[[50,'🔭','تک‌تیرانداز'],[60,'📍','نقطه‌زن'],[70,'🧿','حاج مجید']].forEach(function(a){bd('🎯 دقت شوت',a[1],a[2],'بیش از '+fa(a[0])+'٪ شوت‌ها گل بشه (در بازی با حداقل ۵ شوت)',function(p){return p.sf>=5&&p.gf/p.sf>a[0]/100},0,{m:function(p){return p.sf>=5?Math.round(p.gf/p.sf*100):null},t:a[0],dir:'max',inc:0,u:'٪'})});
+[[5,'🗡️','Killer'],[7,'⚰️','قتل‌عام'],[10,'💀','تجاوز'],[15,'👼','فرشتهٔ مرگ (ویژه)']].forEach(function(a){bd('💥 اختلاف گل',a[1],a[2],'برد با '+fa(a[0])+' گل اختلاف یا بیشتر',function(p){return p.gf-p.ga>=a[0]},0,{m:function(p){return p.gf-p.ga},t:a[0],dir:'max',inc:1})});
+[[25,'👟','شوت‌زن'],[35,'🏹','تیرباران'],[45,'🔫','مسلسل'],[55,'☄️','رگبار شوت']].forEach(function(a){bd('👟 شوتزنی',a[1],a[2],'بیش از '+fa(a[0])+' شوت به سمت دروازه در یک بازی',function(p){return p.sf>a[0]},0,{m:function(p){return p.sf},t:a[0],dir:'max',inc:0})});
+[[20,'🚌','اتوبوس'],[15,'🛡️','دفاع مطلق'],[10,'🥫','ته قوطی']].forEach(function(a){bd('🚌 منتظر موندن',a[1],a[2],'کمتر از '+fa(a[0])+' شوت در یک بازی',function(p){return p.sf<a[0]},0,{m:function(p){return p.sf},t:a[0],dir:'min',inc:0})});
+[[20,'🍀','بدشانس'],[25,'😢','بیچاره'],[35,'😭','بدبخت'],[40,'🪦','کسدست']].forEach(function(a){bd('😭 بدشانسی',a[1],a[2],'بیش از '+fa(a[0])+' شوت و گل نزدن در یک بازی',function(p){return p.sf>a[0]&&p.gf==0},0,{m:function(p){return p.gf==0?p.sf:null},t:a[0],dir:'max',inc:0})});
+[[3,'🕳️','سوراخ'],[5,'🛞','پنچر'],[7,'🍭','پشمک'],[10,'🏺','گلدون'],[15,'🤡','بگایی (ویژه)']].forEach(function(a){bd('🕳️ گل خوردن',a[1],a[2],'خوردن '+fa(a[0])+' گل یا بیشتر در یک بازی',function(p){return p.ga>=a[0]},0,{m:function(p){return p.ga},t:a[0],dir:'max',inc:1})});
+function allM(){syncS();var o=[];['m','h','f'].forEach(function(t){(S.store[K(t)]||[]).forEach(function(m,i){if(m.mS>0||m.hS>0)o.push({m:m,t:t,n:i+1})})});o.sort(function(a,b){return a.m.id-b.m.id});return o}
+function pvOf(e,me){var m=e.m;return {gf:me?m.mG:m.hG,ga:me?m.hG:m.mG,sf:me?m.mS:m.hS,t:me?m.mT:m.hT,o:me?m.hT:m.mT}}
+function eLab(e,me){var p=pvOf(e,me);return tn(p.t)+' '+fa(p.gf)+' - '+fa(p.ga)+' '+tn(p.o)+' · بازی '+fa(e.n)+' · '+TRN[e.t]+' · 📅 '+fdShort(e.m.id)}
+function computeBadges(){var A=allM(),out=[];
+ BD.forEach(function(b){var ea=[];[1,0].forEach(function(me){var first=null,c=0,ls=[];A.forEach(function(e){if(b.f(pvOf(e,me))){c++;ls.push(eLab(e,me));if(!first)first=e}});if(first)ea.push({me:me,txt:eLab(first,me),c:c,once:b.once,ls:b.once?null:ls})});var pgb=b.pr?[1,0].map(function(me){var best=null;A.forEach(function(e){var v=b.pr.m(pvOf(e,me));if(v==null)return;best=best==null?v:(b.pr.dir=='min'?Math.min(best,v):Math.max(best,v))});return best==null?null:{v:best,t:b.pr.t,dir:b.pr.dir,inc:b.pr.inc,u:b.pr.u}}):null;out.push({g:b.g,ic:b.ic,nm:b.nm,ds:b.ds,ea:ea,pg:pgb})});
+ WIN_T.forEach(function(N){var r=[],cw=[0,0];[1,0].forEach(function(me){var w=0,hit=null;A.forEach(function(e){if(!hit&&res(e.m,me)=='w'){w++;if(w==N)hit=e}});cw[me?0:1]=w;if(hit)r.push({me:me,e:hit})});r.sort(function(a,b){return a.e.m.id-b.e.m.id});
+  out.push({pg:[{v:cw[0],t:N,dir:'max',inc:1},{v:cw[1],t:N,dir:'max',inc:1}],g:'🏅 رسیدن به تعداد برد',ic:'🏅',nm:fa(N)+' برد',ds:'اولین نفری که به '+fa(N)+' برد برسه (روی همه مسیرها و بازی‌های دوستانه)',ea:r.length?[{me:r[0].me,txt:eLab(r[0].e,r[0].me),c:1,once:1,race:1}]:[],sec:r[1]?{me:r[1].me,txt:eLab(r[1].e,r[1].me)}:null})});
+ [3,5,10].forEach(function(N){var ea=[],pgs=[0,0];[1,0].forEach(function(me){var s=0,hit=null,bs=0;A.forEach(function(e){if(res(e.m,me)=='w'){s++;if(s>bs)bs=s;if(s==N&&!hit)hit=e}else s=0});pgs[me?0:1]=bs;if(hit)ea.push({me:me,txt:eLab(hit,me),c:1,once:1})});out.push({pg:[{v:pgs[0],t:N,dir:'max',inc:1},{v:pgs[1],t:N,dir:'max',inc:1}],g:'🔥 برد پیاپی',ic:'🔥',nm:fa(N)+' برد پیاپی',ds:fa(N)+' برد پشت‌سرهم بدون مساوی یا باخت (روی همه بازی‌ها)',ea:ea})});
+ var gea=[];[1,0].forEach(function(me){GIANTS.forEach(function(gn){var gi=tIdx(gn),first=null,c=0,ls=[];A.forEach(function(e){var p=pvOf(e,me);if(res(e.m,me)=='w'&&p.o==gi&&BI.indexOf(p.t)>-1){c++;ls.push(eLab(e,me));if(!first)first=e}});if(first)gea.push({me:me,txt:eLab(first,me),c:c,key:gn,ls:ls})})});
+ out.push({g:'🤣 غول‌کش',ic:'🦣',nm:'غول‌کش',ds:'شکست منتخب جهان، منتخب اروپا، برزیل، فرانسه، نیجریه یا آرژانتین با یکی از تیم‌های ضعیف (اسم و پرچم تیم‌ها ثبت می‌شه)',ea:gea});
+ var cea=[];['m','h','f'].forEach(function(t){(S.sstore[K(t)]||[]).forEach(function(s){var me=s.champ=='محمد'?1:s.champ=='همت'?0:-1;if(me>=0)cea.push({me:me,txt:'فصل '+fa(s.n)+' · '+TRN[t]+(s.dt?' · 📅 '+fdShort(s.dt):''),c:1,once:1,key:t+s.n})})});
+ out.push({g:'👑 فصل',ic:'👑',nm:'قهرمان فصل',ds:'قهرمانی در یک فصل (بدون امتیاز اضافه)',ea:cea});
+ return out}
+function bKeys(){var s={};computeBadges().forEach(function(b){b.ea.forEach(function(x){s[b.nm+'|'+x.me+'|'+(x.key||'')]=b.ic+' '+b.nm+(x.key&&b.nm=='غول‌کش'?' ('+x.key+')':'')})});return s}
+function showToast(t){var d=$('toast');d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none'},8000)}
+function toastNew(){if(!PREV)return;var cur=bKeys(),n=[];for(var k in cur)if(!(k in PREV))n.push((k.split('|')[1]=='1'?'محمد':'همت')+': '+cur[k]);PREV=null;if(n.length)showToast(tr('🎉 نشان جدید\n'+n.join('\n')))}
+var DEF_RANK=['منتخب جهان','منتخب اروپا','برزیل','فرانسه','آرژانتین','نیجریه','هلند','آلمان','انگلیس','کامرون','اسپانیا','ایتالیا','کرواسی','پرتغال','یوگسلاوی','بلغارستان','سوئد','تونس','کلمبیا','شیلی','بلژیک','دانمارک','رومانی','نروژ','اتریش','آفریقای جنوبی','مکزیک','ولز','جامائیکا','ایرلند','ترکیه','مراکش','اسکاتلند','ایران','ژاپن','یونان','عربستان','ایرلند شمالی','پاراگوئه','آمریکا','کره جنوبی','استرالیا'];
+var ALIAS={'المان':'آلمان','افریقای جنوبی':'آفریقای جنوبی','ایرلند جنوبی':'ایرلند','بللغارستان':'بلغارستان','آرژانتین':'آرژانتین','ارژانتین':'آرژانتین'},RKD=false;
+function rankArr(){return (S.rank&&S.rank.length==TEAMS.length)?S.rank:DEF_RANK.map(tIdx)}
+function teamS(i){var p=rankArr().indexOf(i);return (TEAMS.length-1-p)*200/(TEAMS.length-1)}
+function parseRank(t){var seen={},out=[];t.split(/[\n,،]+/).forEach(function(x){x=x.replace(/ي/g,'ی').replace(/ك/g,'ک').trim().replace(/\s+/g,' ');if(!x)return;x=ALIAS[x]||x;var i=tIdx(x);if(i>-1&&!seen[i]){seen[i]=1;out.push(i)}});var miss=TEAMS.map(function(t,i){return i}).filter(function(i){return !seen[i]});return {arr:out.concat(miss),found:out.length,miss:miss.length}}
+$('rkTx').oninput=function(){RKD=true};
+$('rkSave').onclick=function(){if(LK())return;var r=parseRank($('rkTx').value);S.rank=r.arr;RKD=false;persist();$('rkMsg').textContent='✅ ذخیره شد: '+fa(r.found)+' تیم ترتیب گرفت'+(r.miss?' و '+fa(r.miss)+' تیم ننوشته به آخر لیست رفت':'');render()};
+$('rkDef').onclick=function(){if(LK())return;delete S.rank;RKD=false;persist();$('rkMsg').textContent='به ترتیب پیش‌فرض برگشت';render()};
+function sbCalc(m,me){var r=res(m,me);if(r=='l')return 0;var x=(teamS(me?m.hT:m.mT)-teamS(me?m.mT:m.hT))/200;return (r=='w'?1.5:0.5)*x}
+function sbAdj(m,me){if(!m.sb)return 0;if(m.sbv)return m.sbv[me?0:1];return sbCalc(m,me)}
+$('sbCb').onchange=function(){if(LK()){this.checked=!!S.sbOn;return}S.sbOn=this.checked;persist();render()};
+function bxSync(){var on=$('bx').checked;['mW','hW'].forEach(function(i){$(i).disabled=!on;if(!on)$(i).checked=false})}
+$('bx').onchange=bxSync;
+var SWX=12,GB_0=1.85,GB_TAU=55.2,GB_MIN=0.05,GB_MAX=3;
+function swe(m,me){return !!(me?m.mW:m.hW)&&m.bx!==false}
+function gBonus(m){var gd=Math.abs(m.mG-m.hG);if(gd<2)return 0;var aw=m.mG>m.hG,gap=teamS(aw?m.mT:m.hT)-teamS(aw?m.hT:m.mT),f=Math.min(GB_MAX,Math.max(GB_MIN,GB_0*Math.exp(-gap/GB_TAU)))*(Math.min(gd,7)-1)/2;if(swe(m,aw?1:0))f*=0.9;if(swe(m,aw?0:1))f*=1.1;return aw?f:-f}
+function eloCalc(){syncS();var dl={},exp={},R={},H={},last={},peak={},cnt={},ms=[],keys={};
+ S.players.forEach(function(p){R[p.id]=1000;H[p.id]=[{x:0,v:1000}];peak[p.id]=1000;cnt[p.id]=0});
+ Object.keys(S.store).concat(Object.keys(S.sstore)).forEach(function(k){keys[k]=1});
+ Object.keys(keys).forEach(function(key){var pk=key.indexOf('/')>0?key.split('/')[0]:'0-1',ids=pk.split('-').map(Number);([S.store[key]||[]].concat((S.sstore[key]||[]).map(function(s){return s.matches||[]}))).forEach(function(L){L.forEach(function(m){ms.push({m:m,a:ids[0],b:ids[1]})})})});
+ ms.sort(function(x,y){return x.m.id-y.m.id});
+ ms.forEach(function(e,i){var m=e.m,a=e.a,b=e.b;if(R[a]==null||R[b]==null)return;var swa=swe(m,1),swb=swe(m,0),da=(R[a]+teamS(m.mT)+(swa?SWX:0))-(R[b]+teamS(m.hT)+(swb?SWX:0)),Ea=1/(1+Math.pow(10,-da/400)),Sa=m.mG>m.hG?1:m.mG<m.hG?0:0.5,d=32*(Sa-Ea)+gBonus(m);exp[m.id]=Ea;dl[m.id]=d;R[a]+=d;R[b]-=d;last[a]=d;last[b]=-d;cnt[a]++;cnt[b]++;[a,b].forEach(function(id){H[id].push({x:i+1,v:R[id]});if(R[id]>peak[id])peak[id]=R[id]})});
+ return {R:R,H:H,last:last,peak:peak,cnt:cnt,n:ms.length,exp:exp,dl:dl,ms:ms}}
+function renderElo(){var E=ELC||eloCalc(),P=S.players.slice().sort(function(a,b){return E.R[b.id]-E.R[a.id]}),col=['#60a5fa','#fb7185','#4ade80','#fbbf24','#a78bfa','#f472b6','#22d3ee','#fb923c'],md=['🥇','🥈','🥉'];
+ if(!$('rkTx')||RKD===false&&document.activeElement!==$('rkTx'))$('rkTx').value=rankArr().map(function(i){return TEAMS[i][0]}).join('\n');
+ var h='<h2>📊 رتبه Elo</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr style="color:var(--mut)"><td>#</td><td style="text-align:right">بازیکن</td><td>Elo</td><td>آخرین تغییر</td><td>بهترین</td><td>بازی</td></tr>'+P.map(function(p,i){var l=E.last[p.id]||0;return '<tr style="border-top:1px solid var(--bd)"><td>'+(md[i]||fa(i+1))+'</td><td style="text-align:right"><b>'+esc(p.n)+'</b></td><td><b>'+fa(Math.round(E.R[p.id]))+'</b></td><td style="direction:ltr;color:var(--'+(l>0?'ok':l<0?'ls':'mut')+')">'+(l>0?'+':'')+fa(Math.round(l))+'</td><td>'+fa(Math.round(E.peak[p.id]))+'</td><td>'+fa(E.cnt[p.id])+'</td></tr>'}).join('')+'</table></div>';
+ if(E.n>=2){var W=320,Hh=150,Pd=16,mn=1e9,mx=-1e9;S.players.forEach(function(p){E.H[p.id].forEach(function(q){if(q.v<mn)mn=q.v;if(q.v>mx)mx=q.v})});if(mx-mn<40){mx+=20;mn-=20}
+  h+='<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;direction:ltr;margin-top:10px"><line x1="'+Pd+'" y1="'+(Hh-Pd)+'" x2="'+(W-Pd)+'" y2="'+(Hh-Pd)+'" stroke="var(--bd)"/>'+S.players.map(function(p,k){return '<polyline fill="none" stroke="'+col[k%col.length]+'" stroke-width="2.5" stroke-linejoin="round" points="'+E.H[p.id].map(function(q){return (Pd+q.x*(W-2*Pd)/E.n).toFixed(1)+','+(Hh-Pd-(q.v-mn)*(Hh-2*Pd)/(mx-mn)).toFixed(1)}).join(' ')+'"/>'}).join('')+'<text x="'+Pd+'" y="11" font-size="10" fill="var(--mut)">'+Math.round(mx)+'</text><text x="'+Pd+'" y="'+(Hh-3)+'" font-size="10" fill="var(--mut)">'+Math.round(mn)+'</text></svg><div class="legend">'+S.players.map(function(p,k){return '<span style="color:'+col[k%col.length]+'">● '+esc(p.n)+'</span>'}).join(' &nbsp; ')+'</div>'}
+ h+='<div class="legend" style="margin-top:8px">هر بازیکن از ۱۰۰۰ شروع می‌کنه. قدرت تیمِ انتخاب‌شده هم در پیش‌بینی نتیجه حساب می‌شه: برد با تیم قوی‌تر امتیاز کمتر و با تیم ضعیف‌تر بیشتر می‌ده. اختلاف گل یه پاداش کوچیک می‌ده که برای برد با تیم قوی‌تر کمتر و برای برد تیم ضعیف‌تر بیشتره (مثلاً برد ۳ گله منتخب جهان به آلمان ≈ ۱ امتیاز و به ایران ≈ ۰٫۱). Sweeper (فقط در بازی «گل پشت ۱۸») هم خیلی کم قدرت تیم رو بالا می‌بره: برد با Sweeper کمتر و باخت با Sweeper بیشتر اثر داره، و برای تیم مقابل برعکس. همه بازی‌ها (مسیرها و دوستانه) حساب می‌شن. ترتیب تیم‌ها رو از «ابزار» می‌شه عوض کرد.</div>';
+ $('eloBox').innerHTML=h}
+function fdate(id){try{return new Date(id).toLocaleString('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return new Date(id).toLocaleString()}}
+function renderLeague(){syncS();var R={},keys={};S.players.forEach(function(p){R[p.id]={n:p.n,g:0,w:0,d:0,l:0,gf:0,ga:0,pt:0}});
+ Object.keys(S.store).concat(Object.keys(S.sstore)).forEach(function(k){keys[k]=1});
+ Object.keys(keys).forEach(function(key){var pk=key.indexOf('/')>0?key.split('/')[0]:'0-1',ids=pk.split('-').map(Number),lists=[S.store[key]||[]].concat((S.sstore[key]||[]).map(function(s){return s.matches||[]}));
+  lists.forEach(function(L){if(!L.length)return;var T=tot(L),a=R[ids[0]],b=R[ids[1]];if(a){a.g+=L.length;a.w+=T.mw;a.d+=T.d;a.l+=T.hw;a.gf+=T.mg;a.ga+=T.hg;a.pt+=T.mp}if(b){b.g+=L.length;b.w+=T.hw;b.d+=T.d;b.l+=T.mw;b.gf+=T.hg;b.ga+=T.mg;b.pt+=T.hp}})});
+ var rows=Object.keys(R).map(function(k){return R[k]}).sort(function(x,y){return y.pt-x.pt||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf}),md=['🥇','🥈','🥉'];
+ $('lgBox').innerHTML='<h2>🏟 جدول لیگ دوستان</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr style="color:var(--mut)"><td>#</td><td style="text-align:right">بازیکن</td><td>بازی</td><td>برد</td><td>مساوی</td><td>باخت</td><td>گل</td><td>تفاضل</td><td>امتیاز</td><td>ساده</td></tr>'+rows.map(function(r,i){var d=r.gf-r.ga;return '<tr style="border-top:1px solid var(--bd)"><td>'+(md[i]||fa(i+1))+'</td><td style="text-align:right;white-space:nowrap"><b>'+esc(r.n)+'</b></td><td>'+fa(r.g)+'</td><td>'+fa(r.w)+'</td><td>'+fa(r.d)+'</td><td>'+fa(r.l)+'</td><td style="direction:ltr">'+fa(r.gf)+'-'+fa(r.ga)+'</td><td style="direction:ltr">'+(d>0?'+':'')+fa(d)+'</td><td><b>'+fa(r.pt)+'</b></td><td>'+fa(3*r.w+r.d)+'</td></tr>'}).join('')+'</table></div><div class="legend">امتیاز هر بازیکن = مجموع امتیازهاش در همه جفت‌ها، مسیرها، بازی‌های دوستانه و فصل‌های آرشیوشده (با همه جایزه‌ها). رتبه‌بندی بر اساس امتیاز، بعد تفاضل گل، بعد گل زده. بازیکن‌های بیشتر را از «ابزار ← بازیکن‌های بیشتر» اضافه کن.</div>'}
+function setAF(v){ACHF=v;renderAch();flagify();trDom()}
+function renderAch(){var B=computeBadges(),cn={1:0,0:0},last='',h='';
+ B.forEach(function(b){[1,0].forEach(function(me){if(b.ea.some(function(x){return x.me==me}))cn[me]++})});
+ h='<h2>🎖 دستاوردها</h2><div class="stat"><div class="v m">'+fa(cn[1])+'</div><div class="l">تعداد نشان‌ها</div><div class="v h">'+fa(cn[0])+'</div></div><div style="display:flex;gap:6px;margin:10px 0"><button class="btn2" onclick="setAF(\'all\')">'+(ACHF=='all'?'● ':'')+'همه</button><button class="btn2" onclick="setAF(\'1\')">'+(ACHF=='1'?'● ':'')+'محمد</button><button class="btn2" onclick="setAF(\'0\')">'+(ACHF=='0'?'● ':'')+'همت</button></div><div class="legend">⚠️ بازی‌ای که شوت هیچ‌کدوم ثبت نشده باشه (هر دو صفر) برای نشان‌ها حساب نمی‌شه. هر نشان از بین همه بازی‌های این جفت (مسیرها و دوستانه) حساب می‌شه و اولین باری که گرفته شد نمایش داده می‌شه. هر دو نفر می‌تونن هر نشانی رو بگیرن، بجز نشان‌های «رسیدن به تعداد برد» که مال اولین نفره (🥇).</div>';
+ B.forEach(function(b){var ea=ACHF=='all'?b.ea:b.ea.filter(function(x){return x.me==+ACHF});if(ACHF!='all'&&!ea.length)return;
+  if(b.g!=last){h+='<h2 style="margin:16px 0 8px">'+b.g+'</h2>';last=b.g}
+  h+='<div class="mt" style="opacity:'+(ea.length?1:0.55)+'"><b>'+b.ic+' '+b.nm+'</b><div class="legend">'+b.ds+'</div>'+(ea.length?ea.map(function(x){var more=x.ls&&x.ls.length>1;return (more?'<details style="margin-top:4px;font-size:13px"><summary style="cursor:pointer">':'<div style="margin-top:4px;font-size:13px">')+'<b style="color:var(--'+(x.me?'m':'h')+')">'+(x.me?'محمد':'همت')+'</b>'+(x.race?' 🥇':'')+' — '+x.txt+(x.c>1&&!x.once?' <span class="tag">×'+fa(x.c)+'</span>':'')+(more?'</summary><div style="margin:4px 12px 0 0">'+x.ls.map(function(t,i){return '<div>'+fa(i+1)+'. '+t+'</div>'}).join('')+'</div></details>':'</div>')}).join(''):'<div class="legend">هنوز کسی نگرفته</div>')+(b.sec&&ACHF=='all'?'<div class="legend">دوم: '+(b.sec.me?'محمد':'همت')+' — '+b.sec.txt+'</div>':'')+pgHtml(b,ea)+'</div>'});
+ $('achBox').innerHTML=h}
+var ELC=null,pU=false,WARN_OK=false,LF={q:'',r:'',s:false,sn:''};
+function eloTag(m){var d=ELC&&ELC.dl[m.id];if(d==null)return '';var r=function(x){return sg(x,10)};return ' · 📈 Elo: محمد '+r(d)+' | همت '+r(-d)}
+function logOk(m){if(LF.r){var r=res(m,1);if(r!=LF.r)return false}if(LF.s&&!(m.mW||m.hW))return false;if(LF.q){var t=(tn(m.mT)+' '+tn(m.hT)+' '+(m.nt||'')+' '+fdate(m.id)).toLowerCase();if(t.indexOf(LF.q.toLowerCase())<0)return false}return true}
+function lcntUpd(){fillSn();var M=LM(),n=M.filter(logOk).length,s=$('lr'),v=s.value;s.innerHTML=[['','همه نتیجه‌ها'],['w','برد '+tr('محمد')],['d','مساوی'],['l','برد '+tr('همت')]].map(function(a){return '<option value="'+a[0]+'">'+a[1]+'</option>'}).join('');s.value=v;$('lcnt').textContent=(LF.q||LF.r||LF.s)?(n?fa(n)+' بازی از '+fa(M.length)+' پیدا شد':'هیچ بازی‌ای با این فیلتر پیدا نشد'):fa(M.length)+' بازی'}
+$('lq').oninput=function(){LF.q=this.value.trim();render()};
+$('lr').onchange=function(){LF.r=this.value;render()};
+$('ls').onchange=function(){LF.s=this.checked;render()};
+function warnList(){var g=function(i){return Math.min(99,Math.max(0,parseInt($(i).value)||0))},w=[],mg=g('mG'),hg=g('hG'),ms=g('mS'),hs=g('hS');if(!ms&&!hs)w.push('شوت هیچ‌کدوم ثبت نشده؛ این بازی برای نشان‌ها حساب نمی‌شه.');else{if(mg>ms)w.push('گل محمد ('+fa(mg)+') از شوتش ('+fa(ms)+') بیشتره.');if(hg>hs)w.push('گل همت ('+fa(hg)+') از شوتش ('+fa(hs)+') بیشتره.')}if(mg+hg>=15)w.push('مجموع گل‌ها خیلی زیاده ('+fa(mg+hg)+').');if(modeOf()=='free'&&S.track!='f'&&!editId&&S.matches.length>=FREE_LEN)w.push('فصل معمولی '+fa(FREE_LEN)+' بازیه و پر شده؛ بهتره اول «پایان فصل» رو بزنی.');return w}
+function warnOk(){if(WARN_OK){WARN_OK=false;$('warnBox').style.display='none';$('save').textContent=editId?'ذخیره ویرایش':'ثبت بازی';return true}var w=warnList();if(!w.length)return true;WARN_OK=true;$('warnBox').style.display='block';$('warnBox').textContent='⚠️ '+w.join(' ');$('save').textContent='با این حال ذخیره کن';return false}
+['mG','hG','mS','hS'].forEach(function(i){$(i).addEventListener('input',function(){if(WARN_OK){WARN_OK=false;$('warnBox').style.display='none';$('save').textContent=editId?'ذخیره ویرایش':'ثبت بازی'}})});
+$('undoBtn').onclick=function(){if(LK())return;var M=S.matches;if(!M.length){this.textContent='بازی‌ای برای حذف نیست';return}var m=M.reduce(function(a,b){return b.id>a.id?b:a});if(!pU){pU=true;this.textContent='مطمئنی؟ '+tn(m.mT)+' '+fa(m.mG)+' - '+fa(m.hG)+' '+tn(m.hT)+' حذف می‌شه — دوباره بزن';return}S.matches=M.filter(function(x){return x.id!==m.id});pU=false;persist();resetForm();render()};
+function totalCount(){syncS();var n=0,k;for(k in S.store)n+=(S.store[k]||[]).length;for(k in S.sstore)(S.sstore[k]||[]).forEach(function(s){n+=(s.matches||[]).length});return n}
+function markBk(){S.lastBk=Date.now();S.bkN=totalCount();persist()}
+function renderBk(){var n=totalCount(),d=S.lastBk,days=d?Math.floor((Date.now()-d)/864e5):0,since=n-(S.bkN||0),msg='';if(!d){if(n>=3)msg='💾 هنوز پشتیبان نگرفتی ('+fa(n)+' بازی ثبت شده). بزن تا بری پشتیبان بگیری.'}else if(days>=7||since>=10)msg='💾 آخرین پشتیبان '+(days>0?fa(days)+' روز پیش':'امروز')+' بود و '+fa(since)+' بازی از اون موقع ثبت شده. بزن تا بری پشتیبان بگیری.';if(CORRUPT)msg='⚠️ اطلاعات ذخیره‌شده خراب بود و صفحه از نو شروع شد. نسخه خراب‌شده زیر کلید «'+KEY+'-corrupt» نگه داشته شد. اگه پشتیبان داری، از ابزار بازیابی کن و قبل از ثبت بازی جدید اینو حل کن.';$('bkB').style.display=msg?'block':'none';$('bkB').textContent=msg;$('bkInfo').textContent=d?'آخرین پشتیبان: '+fdate(d)+' ('+fa(since)+' بازی از اون موقع)':'هنوز پشتیبانی گرفته نشده.'}
+function rawM(){syncS();var o=[];['m','h','f'].forEach(function(t){var k=K(t);(S.store[k]||[]).forEach(function(m){o.push(m)});(S.sstore[k]||[]).forEach(function(s){(s.matches||[]).forEach(function(m){o.push(m)})})});o.sort(function(a,b){return a.id-b.id});return o}
+
+var FLG={'\u{1F590}':'<svg class="fl" viewBox="0 0 20 14"><rect width="20" height="14" fill="#fff"/><rect x="8.5" width="3" height="14" fill="#dc2626"/><rect y="5.5" width="20" height="3" fill="#dc2626"/><circle cx="10" cy="7" r="2.2" fill="#fff" stroke="#dc2626" stroke-width=".8"/></svg>','\u{1F7E8}':'<svg class="fl" viewBox="0 0 20 14"><rect width="20" height="14" fill="#facc15"/><path d="M0,14 L14,0 L20,0 L6,14 Z" fill="#1e293b"/><circle cx="15.5" cy="11" r="1.1" fill="#fff"/><circle cx="18" cy="11" r="1.1" fill="#fff"/></svg>','\u{1F7E6}':'<svg class="fl" viewBox="0 0 20 14"><rect width="20" height="14" fill="#2563eb"/><path d="M0,14 L14,0 L20,0 L6,14 Z" fill="#f8fafc"/><circle cx="15.5" cy="11" r="1.1" fill="#fff"/><circle cx="18" cy="11" r="1.1" fill="#fff"/></svg>'};
+function flagify(){var w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT,null),a=[],re=/(\u{1F590}\uFE0F?|\u{1F7E8}|\u{1F7E6})/gu;while(w.nextNode())a.push(w.currentNode);
+ a.forEach(function(x){var p=x.parentNode;if(!p||/^(TEXTAREA|SCRIPT|STYLE|OPTION|SELECT)$/.test(p.nodeName))return;var v=x.nodeValue;re.lastIndex=0;if(!re.test(v))return;re.lastIndex=0;var parts=v.split(re),f=document.createDocumentFragment();
+  parts.forEach(function(s,i){if(i%2){var sp=document.createElement('span');sp.innerHTML=FLG[s.replace('\uFE0F','')]||s;f.appendChild(sp.firstChild||document.createTextNode(s))}else if(s)f.appendChild(document.createTextNode(s))});p.replaceChild(f,x)})}
+var pUS=false;
+$('unSeason').onclick=function(){if(LK())return;var b=this,m=$('unMsg');if(!S.seasons.length){m.textContent='فصل آرشیوشده‌ای وجود نداره';return}if(!pUS){pUS=true;b.textContent=S.matches.length?'مطمئنی؟ '+fa(S.matches.length)+' بازی فصل جاری با فصل قبلی ادغام می‌شه — دوباره بزن':'مطمئنی؟ دوباره بزن';return}var q=S.seasons.pop();S.matches=(q.matches||[]).concat(S.matches);S.askK=null;persist();pUS=false;b.textContent='↩️ بازگرداندن آخرین فصل';m.textContent='✅ فصل '+fa(q.n)+' برگشت و بازی‌هاش دوباره فعاله';resetForm();render()};
+function sg(x,k){k=k||100;var v=Math.round(x*k)/k;return '\u2066'+(v>0?'+':v<0?'\u2212':'')+fa(Math.abs(v))+'\u2069'}
+function checkBackup(d){
+ if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('ساختار فایل پشتیبان معتبر نیست');
+ var nT=TEAMS.length;
+ function okI(v,mx){return Number.isInteger(v)&&v>=0&&v<=mx}
+ function okM(m){return m&&typeof m==='object'&&isFinite(m.id)&&okI(m.mT,nT-1)&&okI(m.hT,nT-1)&&okI(m.mG,999)&&okI(m.hG,999)&&(m.mS===undefined||okI(m.mS,999))&&(m.hS===undefined||okI(m.hS,999))}
+ function okL(L){return Array.isArray(L)&&L.every(okM)}
+ if(!okL(d.matches))throw new Error('لیست بازی‌های فعلی خراب یا ناقصه');
+ if(d.store){if(typeof d.store!=='object')throw new Error('بخش مسیرها خرابه');for(var k in d.store)if(!okL(d.store[k]))throw new Error('بازی‌های بخش «'+k+'» خراب هستن')}
+ function okSeasons(a,k){if(!Array.isArray(a))throw new Error('فصل‌های بخش «'+k+'» خراب هستن');a.forEach(function(q){if(!q||!okL(q.matches||[]))throw new Error('بازی‌های یکی از فصل‌های «'+k+'» خراب هستن')})}
+ if(d.sstore){if(typeof d.sstore!=='object')throw new Error('بخش فصل‌ها خرابه');for(var k2 in d.sstore)okSeasons(d.sstore[k2],k2)}
+ if(d.seasons)okSeasons(d.seasons,'فعلی');
+ if(d.players&&!(Array.isArray(d.players)&&d.players.length>=2&&d.players.every(function(p){return p&&Number.isInteger(p.id)&&typeof p.n==='string'&&p.n.length>0&&p.n.length<=40})))throw new Error('فهرست بازیکن‌ها خرابه');
+ return true}
+function worstRows(M){var w=[null,null];M.forEach(function(m,i){[1,0].forEach(function(me){var gf=me?m.mG:m.hG,ga=me?m.hG:m.mG;if(ga>gf){var d=ga-gf,k=me?0:1;if(!w[k]||d>w[k].d)w[k]={d:d,m:m,i:i}}})});return [1,0].map(function(me){var x=w[me?0:1];return x?rc('💔 بدترین شکست '+(me?'محمد':'همت')+' ('+fa(x.d)+' گل اختلاف)',ml(x.m,x.i)):''}).join('')}
+
+var BL=null,FREE_LEN=42;
+function modeOf(){if(S.track=='f')return 'free';return (S.modes&&S.modes[K(S.track||'m')])||'path'}
+function setMode(m){if(LK())return;var k=K(S.track||'m');if(S.track=='f')return;if(S.matches.length&&S.askK!==k)return;S.modes=S.modes||{};S.modes[k]=m;if(S.askK===k)S.askK=null;persist();resetForm();render()}
+function renderMode(){var k=K(S.track||'m'),f=S.track=='f',n=S.matches.length,md=modeOf(),can=!f&&(n==0||S.askK===k);
+ $('modeAsk').style.display=(!f&&S.askK===k)?'block':'none';$('mdPath').disabled=!can;$('mdFree').disabled=!can;
+ $('modeInfo').textContent=f?'بازی‌های دوستانه همیشه «معمولی» هستن (بدون مسیر).':'شکل فصل جاری: '+(md=='free'?'🎮 معمولی (۴۲ بازی)':'🛣 مسیر')+(can?'':' — بعد از ثبت اولین بازی قابل تغییر نیست.');
+ var sm=$('smB');if(!f&&md=='free'){sm.style.display='block';sm.textContent='🎮 فصل معمولی — بازی '+fa(n)+' از '+fa(FREE_LEN)+(n>=FREE_LEN?' · به '+fa(FREE_LEN)+' بازی رسیدید؛ پایان فصل رو بزنید':'')}else sm.style.display='none'}
+function ballCalc(){var A=rawM(),holder=null,sL=0,sR=0,ev={},reigns=[],cur=null;
+ A.forEach(function(m){var r=res(m,1),took=null;
+  if(r=='w'){sL++;sR=0}else if(r=='l'){sR++;sL=0}else{sL=0;sR=0}
+  if(holder===null){if(sL>=2)took=1;else if(sR>=2)took=0}else if(holder==1&&sR>=2)took=0;else if(holder==0&&sL>=2)took=1;
+  if(took!==null){var first=(holder===null);if(cur){cur.end=m.id;reigns.push(cur)}holder=took;cur={h:took,from:m.id,g:0,w:0};sL=0;sR=0;ev[m.id]={t:first?'first':'take',h:took}}
+  else if(holder!==null){cur.g++;if((r=='w'&&holder==1)||(r=='l'&&holder==0))cur.w++;ev[m.id]={t:'def',h:holder,r:holder==1?r:(r=='w'?'l':r=='l'?'w':'d')}}});
+ return {holder:holder,cur:cur,reigns:reigns,ev:ev}}
+function ballTag(m){var e=BL&&BL.ev[m.id];if(!e)return '';var nm=e.h?'محمد':'همت';
+ if(e.t=='first')return ' · 🥇 '+nm+' توپ طلا رو گرفت';if(e.t=='take')return ' · 🥇 توپ طلا دست عوض کرد → '+nm;
+ return ' · 🥇 دفاع از توپ طلا ('+nm+') '+(e.r=='w'?'✅':e.r=='d'?'➖':'❌')}
+function renderBall(){var b=BL||ballCalc(),nm=function(h){return h?'محمد':'همت'},cur=b.cur;
+ $('ballB').textContent=cur?'🥇 توپ طلا: '+nm(cur.h)+' · '+fa(cur.g)+' بازی دفاع':'🥇 توپ طلا هنوز صاحب نداره — ۲ برد پیاپی لازمه';
+ var rs=b.reigns.concat(cur?[cur]:[]),h='<h2>🥇 تاریخچه توپ طلا</h2><div class="legend">قانون: توپ طلا با ۲ برد پیاپی گرفته می‌شه. دارنده فقط وقتی از دست می‌ده که حریف ۲ بار پشت‌سرهم ببرتش. مساوی توپ رو دست دارنده نگه می‌داره (ولی زنجیره حریف رو می‌شکنه). همه بازی‌های این جفت (مسیرها و دوستانه) حساب می‌شن.</div>';
+ if(!rs.length)h+='<div class="empty">هنوز کسی ۲ برد پیاپی نگرفته</div>';else{
+  var best=rs.slice().sort(function(a,c){return c.g-a.g})[0];
+  h+=rs.slice().reverse().map(function(r){return '<div class="mt"><b style="color:var(--'+(r.h?'m':'h')+')">'+nm(r.h)+'</b> · '+fdShort(r.from)+' تا '+(r.end?fdShort(r.end):'الان')+'<div class="legend">'+fa(r.g)+' بازی دفاع · '+fa(r.w)+' برد'+(r.g===best.g&&r.g>0?' · 🏅 طولانی‌ترین دوره':'')+'</div></div>'}).join('')}
+ $('allBall').innerHTML=h}
+function renderClassics(){var rm=rawM(),M={};rm.forEach(function(m){if(m.mT==m.hT)return;var a=Math.min(m.mT,m.hT),b=Math.max(m.mT,m.hT),k=a+'-'+b,o=M[k]=M[k]||{a:a,b:b,n:0,wa:0,wb:0,d:0,last:m};o.n++;o.last=m;var ga=m.mT==a?m.mG:m.hG,gb=m.mT==a?m.hG:m.mG;if(ga>gb)o.wa++;else if(ga<gb)o.wb++;else o.d++});
+ var L=Object.keys(M).map(function(k){return M[k]}).filter(function(o){return o.n>=3}).sort(function(x,y){return y.n-x.n}).slice(0,5);
+ $('allClass').innerHTML='<h2>🔥 کلاسیک‌های شما</h2>'+(L.length?L.map(function(o){return '<div class="mt"><b>'+tn(o.a)+' × '+tn(o.b)+'</b><div class="legend">'+fa(o.n)+' بار · '+TEAMS[o.a][0]+' '+fa(o.wa)+' برد · مساوی '+fa(o.d)+' · '+TEAMS[o.b][0]+' '+fa(o.wb)+' برد · آخرین: '+fdShort(o.last.id)+'</div></div>'}).join(''):'<div class="legend">هنوز دو تیمی ۳ بار یا بیشتر باهم بازی نکردن (حداقل ۳ بازی لازمه).</div>')}
+function renderFinal(){var el=$('fbB'),T=tot(S.matches),t=S.target||50,lead=Math.max(T.mp,T.hp),msg='';
+ if(S.matches.length){var who=T.mp>=T.hp?'محمد':'همت',oth=T.mp>=T.hp?T.hp:T.mp,r2=function(x){return fa(Math.round(x*100)/100)};
+  if(lead>=t)msg='🏆 '+who+' به هدف فصل ('+fa(t)+' امتیاز) رسید؛ می‌تونید فصل رو تموم کنید.';
+  else if(t-lead<=5)msg='⚔️ نبرد نهایی! '+who+' فقط '+r2(t-lead)+' امتیاز تا هدف فصل ('+fa(t)+') فاصله داره'+(lead-oth<=5?' و حریف هم نزدیکه ('+r2(lead-oth)+' امتیاز عقب)':'')+'.'}
+ el.style.display=msg?'block':'none';el.textContent=msg}
+
+function LM(){if(LF.sn===''||LF.sn==null)return S.matches;var q=S.seasons[+LF.sn];return q?(q.matches||[]):S.matches}
+function fillSn(){var s=$('lsn'),v=LF.sn;if(v!==''&&!S.seasons[+v])LF.sn=v='';s.innerHTML='<option value="">فصل جاری</option>'+S.seasons.map(function(q,i){return '<option value="'+i+'">فصل '+fa(q.n)+' — قهرمان: '+esc(tr(q.champ))+'</option>'}).join('');s.value=v;$('log').classList.toggle('ro',v!=='')}
+$('lsn').onchange=function(){LF.sn=this.value;render()};
+function pgLine(me,p){if(!p||p.v==null)return '';if(p.dir=='min'?p.v<p.t:(p.inc?p.v>=p.t:p.v>p.t))return '';var pct=p.dir=='min'?(p.v<p.t?100:Math.max(0,Math.round(p.t/p.v*100))):Math.min(100,Math.round(p.v/p.t*100)),c=me?'m':'h',u=p.u||'';
+ return '<div style="margin-top:5px;font-size:12px;opacity:.9"><span style="color:var(--'+c+')">'+(me?'محمد':'همت')+'</span>: '+(p.dir=='min'?'کمترین تا الان ':'بهترین تا الان ')+fa(p.v)+u+' · هدف: '+(p.dir=='min'?'کمتر از ':(p.inc?'':'بیشتر از '))+fa(p.t)+u+'<div style="height:5px;background:var(--chip);border-radius:3px;margin-top:2px"><div style="height:100%;width:'+pct+'%;background:var(--'+c+');border-radius:3px"></div></div></div>'}
+function pgHtml(b,ea){if(!b.pg||ACHF!='all')return '';return [1,0].map(function(me){var p=b.pg[me?0:1];if(!p||ea.some(function(x){return x.me==me}))return '';return pgLine(me,p)}).join('')}
+function renderSeasons(){syncS();var rows=[];['m','h','f'].forEach(function(t){var k=K(t);(S.sstore[k]||[]).forEach(function(q){rows.push({t:t,n:q.n,m:q.matches||[],ch:q.champ,cur:false})});if((S.store[k]||[]).length)rows.push({t:t,n:(S.sstore[k]||[]).length+1,m:S.store[k],ch:null,cur:true})});
+ var h='<h2>📅 مقایسه فصل‌ها</h2>';
+ if(!rows.length)h+='<div class="empty">هنوز بازی‌ای ثبت نشده</div>';else h+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr style="color:var(--mut)"><td style="text-align:right">فصل</td><td>بازی</td><td>امتیاز</td><td>برد</td><td>گل</td><td>قهرمان</td></tr>'+rows.map(function(r){var T=tot(r.m),ch=r.cur?(T.mp>T.hp?'محمد':T.mp<T.hp?'همت':'مساوی')+' (جاری)':r.ch;return '<tr style="border-top:1px solid var(--bd)"><td style="text-align:right;white-space:nowrap">'+TRN[r.t]+' · فصل '+fa(r.n)+(r.cur?' ⏳':'')+'</td><td>'+fa(r.m.length)+'</td><td style="direction:ltr">'+fa(T.mp)+' - '+fa(T.hp)+'</td><td style="direction:ltr">'+fa(T.mw)+' - '+fa(T.hw)+'</td><td style="direction:ltr">'+fa(T.mg)+' - '+fa(T.hg)+'</td><td><b>'+ch+'</b></td></tr>'}).join('')+'</table></div><div class="legend">هر ردیف «محمد - همت». شامل همه مسیرها و دوستانه‌ی این جفت. ⏳ یعنی فصل جاری.</div>';
+ $('allSeasons').innerHTML=h}
+function pmM(id){var L=LM(),i=L.findIndex(function(x){return x.id===id});if(i<0)return;var m=L[i];
+ var go=function(){try{var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#0b1220');g.addColorStop(1,'#1b1030');x.fillStyle=g;x.fillRect(0,0,1080,1350);x.direction='rtl';x.textAlign='center';
+  var F='"Vazirmatn",Tahoma,sans-serif';function t(q,px,py,sz,col,w){x.font=(w||700)+' '+sz+'px '+F;x.fillStyle=col;x.fillText(tr(q),px,py)}
+  var res1=m.mG>m.hG?['🏆 برد محمد','#4ade80']:m.mG<m.hG?['🏆 برد همت','#4ade80']:['🤝 مساوی','#fbbf24'];
+  t('⚽ ویننگ الون ۳',540,100,52,'#fff',800);t(trkName()+' · بازی '+fa(i+1),540,160,30,'#9aa6bd');t(fdate(m.id),540,205,26,'#9aa6bd');
+  t('محمد',810,330,60,'#60a5fa',800);t('همت',270,330,60,'#fb7185',800);t(tn(m.mT),810,405,34,'#fff');t(tn(m.hT),270,405,34,'#fff');
+  t(fa(m.mG),810,650,240,'#fff',800);t(fa(m.hG),270,650,240,'#fff',800);t('-',540,610,120,'#667',800);t(res1[0],540,760,50,res1[1],800);
+  x.fillStyle='rgba(255,255,255,.07)';x.fillRect(80,830,920,90);t(fa(m.mS),810,895,46,'#fff',800);t(fa(m.hS),270,895,46,'#fff',800);t('شوت به سمت دروازه',540,893,26,'#9aa6bd');
+  var tg=[];if(m.bx)tg.push('🥅 پشت ۱۸');if(m.mW)tg.push('🧹 Sweeper محمد');if(m.hW)tg.push('🧹 Sweeper همت');if(m.sb)tg.push('⚖️ قدرت تیم');if(tg.length)t(tg.join(' · '),540,990,30,'#c7d0e0');
+  var ex=(eloTag(m)+ballTag(m)).replace(/^ · /,'').replace(/ · /g,'\n').split('\n'),y=1060;ex.forEach(function(q){if(q.trim()){t(q.trim(),540,y,28,'#c7d0e0');y+=44}});
+  if(m.nt)t('📝 '+m.nt,540,Math.max(y+10,1250),28,'#fbbf24');
+  $('pmCard').style.display='block';$('pmOut').innerHTML='<img alt="poster" src="'+c.toDataURL('image/png')+'" style="width:100%;border-radius:12px"><div class="legend">روی عکس انگشتت رو نگه دار و «ذخیره تصویر» رو بزن 📲</div>'}catch(e){$('pmOut').textContent='ساخت پوستر ناموفق بود'}};
+ if(document.fonts&&document.fonts.load){document.fonts.load('800 40px Vazirmatn').then(go,go)}else go()}
+function allTeamsData(){syncS();var D={},keys={};Object.keys(S.store).concat(Object.keys(S.sstore)).forEach(function(k){keys[k]=1});
+ Object.keys(keys).forEach(function(key){var pk=key.indexOf('/')>0?key.split('/')[0]:'0-1',ids=pk.split('-').map(Number),lists=[S.store[key]||[]].concat((S.sstore[key]||[]).map(function(q){return q.matches||[]}));
+  lists.forEach(function(L){L.forEach(function(m){[1,0].forEach(function(me){var pid=ids[me?0:1],t=me?m.mT:m.hT,r=res(m,me),e=expT(m),sc=r=='w'?1:r=='d'?0.5:0;if(!D[pid])D[pid]={};if(!D[pid][t])D[pid][t]={n:0,w:0,d:0,l:0,p:0,pf:0};var o=D[pid][t];o.n++;o[r]++;o.p+=pt(m,me)+bonus(m,me)+sbAdj(m,me);o.pf+=sc-(me?e:1-e)})})})});
+ return D}
+function TH2(){return [['n','بازی'],['w','برد'],['d','مساوی'],['l','باخت'],['p','امتیاز'],['r','قدرت تیم'],['pf','عملکرد']].map(function(a){return '<td style="cursor:pointer;white-space:nowrap" onclick="setTS(\''+a[0]+'\')">'+a[1]+(TS.c==a[0]?(TS.d<0?' ▼':' ▲'):'')+'</td>'}).join('')}
+function renderAllTeams(){var D=allTeamsData(),rk=rankArr(),h='<h2>🧠 عملکرد تیم‌ها — همه فصل‌ها و مسیرها</h2>',any=false;
+ S.players.forEach(function(p){var d=D[p.id];if(!d)return;any=true;
+  var kf={n:function(o,t){return o.n},w:function(o,t){return o.w},d:function(o,t){return o.d},l:function(o,t){return o.l},p:function(o,t){return o.p},r:function(o,t){return -rk.indexOf(+t)},pf:function(o,t){return o.pf}},f=kf[TS.c]||kf.p;
+  var ks=Object.keys(d).sort(function(a,b){return (f(d[b],b)-f(d[a],a))*(-TS.d)||d[b].p-d[a].p});
+  h+='<h2 style="margin:16px 0 8px">'+esc(p.n)+'</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr style="color:var(--mut)"><td style="text-align:right">تیم</td>'+TH2()+'</tr>'+ks.map(function(t){var o=d[t];return '<tr style="border-top:1px solid var(--bd)"><td style="text-align:right;white-space:nowrap">'+tn(+t)+'</td><td>'+fa(o.n)+'</td><td>'+fa(o.w)+'</td><td>'+fa(o.d)+'</td><td>'+fa(o.l)+'</td><td><b>'+fa(Math.round(o.p*100)/100)+'</b></td><td>#'+fa(rk.indexOf(+t)+1)+'</td><td style="color:var(--'+(o.pf>0.005?'ok':o.pf<-0.005?'ls':'mut')+')"><b>'+sg(o.pf)+'</b></td></tr>'}).join('')+'</table></div>'});
+ if(!any)h+='<div class="empty">هنوز بازی‌ای ثبت نشده</div>';else h+='<div class="legend" style="margin-top:8px">همه فصل‌ها (آرشیو و جاری)، همه مسیرها و بازی‌های دوستانه، برای همه بازیکن‌ها و جفت‌ها. امتیاز هر تیم بدون جایزه‌های کلین‌شیت و پشت‌سرهم حساب می‌شه. عملکرد = نتیجه واقعی − نتیجه مورد انتظار از قدرت دو تیم (مثبت یعنی بهتر از انتظار). سربرگ هر ستون رو بزن تا مرتب بشه.</div>';
+ $('allTeams').innerHTML=h}
+function isBx(m){return m.bx===undefined?true:!!m.bx}
+function renderSw(){var rm=rawM(),R={};
+ [1,0].forEach(function(me){var o={sw:{n:0,w:0,d:0,l:0},vs:{n:0,w:0,d:0,l:0},bx:{g:0,s:0,n:0},nb:{g:0,s:0,n:0}};
+  rm.forEach(function(m){var r=res(m,me),gf=me?m.mG:m.hG,sf=me?m.mS:m.hS,t=isBx(m)?o.bx:o.nb;t.g+=gf;t.s+=sf;t.n++;if(swe(m,me)){o.sw.n++;o.sw[r]++}if(swe(m,me?0:1)){o.vs.n++;o.vs[r]++}});R[me]=o});
+ var pc=function(a,b){return b?fa(Math.round(a/b*100))+'٪':'—'},wdl=function(x){return x.n?fa(x.w)+'/'+fa(x.d)+'/'+fa(x.l):'—'},av=function(t){return t.n?fa(Math.round(t.g/t.n*10)/10):'—'};
+ var row=function(l,a,b){return '<div class="stat"><div class="v m" style="font-size:14px">'+a+'</div><div class="l">'+l+'</div><div class="v h" style="font-size:14px">'+b+'</div></div>'};
+ var M1=R[1],H1=R[0];
+ $('swStats').innerHTML='<h2>🧹 آمار Sweeper و پشت ۱۸</h2>'+row('بازی با Sweeper',fa(M1.sw.n),fa(H1.sw.n))+row('برد/مساوی/باخت با Sweeper',wdl(M1.sw),wdl(H1.sw))+row('درصد برد با Sweeper',pc(M1.sw.w,M1.sw.n),pc(H1.sw.w,H1.sw.n))
+  +row('بازی مقابل Sweeper',fa(M1.vs.n),fa(H1.vs.n))+row('برد/مساوی/باخت مقابل Sweeper',wdl(M1.vs),wdl(H1.vs))+row('درصد برد مقابل Sweeper',pc(M1.vs.w,M1.vs.n),pc(H1.vs.w,H1.vs.n))
+  +row('کارایی شوت (گل÷شوت) — پشت ۱۸',pc(M1.bx.g,M1.bx.s),pc(H1.bx.g,H1.bx.s))+row('کارایی شوت — بازی عادی',pc(M1.nb.g,M1.nb.s),pc(H1.nb.g,H1.nb.s))
+  +row('میانگین گل — پشت ۱۸',av(M1.bx),av(H1.bx))+row('میانگین گل — بازی عادی',av(M1.nb),av(H1.nb))
+  +'<div class="legend" style="margin-top:8px">برد/مساوی/باخت به‌صورت «برد/مساوی/باخت». بازی‌های قدیمی بدون علامت «پشت ۱۸» جزو پشت ۱۸ حساب می‌شن. «مقابل Sweeper» یعنی حریف Sweeper داشته. آمار این بخش از همه مسیرها و بازی‌های دوستانه‌ی این جفت جمع زده شده.</div>'}
+function renderRiv(){var rm=rawM(),A=[1,0].map(function(me){var o={g:0,s:0,ga:0,n:0,mg:0,ms:0,cs:0,bw:0,bn:0};rm.forEach(function(m){var gf=me?m.mG:m.hG,ga=me?m.hG:m.mG,sf=me?m.mS:m.hS;o.g+=gf;o.s+=sf;o.ga+=ga;o.n++;if(gf>o.mg)o.mg=gf;if(sf>o.ms)o.ms=sf;if(ga==0)o.cs++;if(isBx(m)){o.bn++;if(res(m,me)=='w')o.bw++}});return o});
+ var rate=function(a,b){return b?a/b:-1},row=function(l,a,b,fa_,fb,hi){var x=a==b?'':(hi?(a>b?0:1):(a<b?0:1));return '<div class="stat"><div class="v m" style="font-size:14px">'+(x===0?'👑 ':'')+fa_+'</div><div class="l">'+l+'</div><div class="v h" style="font-size:14px">'+(x===1?'👑 ':'')+fb+'</div></div>'},pc=function(v){return v<0?'—':fa(Math.round(v*100))+'٪'},av=function(a,n){return n?fa(Math.round(a/n*10)/10):'—'};
+ var M0=A[0],H0=A[1],h='<h2>🔥 کری‌خوانی و برتری‌ها</h2>';
+ if(!rm.length)h+='<div class="empty">هنوز بازی‌ای ثبت نشده</div>';else{
+  h+=row('بیشترین گل در یک بازی',M0.mg,H0.mg,fa(M0.mg),fa(H0.mg),true)+row('بیشترین شوت در یک بازی',M0.ms,H0.ms,fa(M0.ms),fa(H0.ms),true)+row('کلین‌شیت',M0.cs,H0.cs,fa(M0.cs),fa(H0.cs),true)
+   +row('میانگین گل خورده (کمتر بهتر)',(M0.n&&H0.n)?M0.ga/M0.n:0,(M0.n&&H0.n)?H0.ga/H0.n:0,av(M0.ga,M0.n),av(H0.ga,H0.n),false)
+   +row('کارایی شوت',rate(M0.g,M0.s),rate(H0.g,H0.s),pc(rate(M0.g,M0.s)),pc(rate(H0.g,H0.s)),true)
+   +row('درصد برد در بازی‌های پشت ۱۸',rate(M0.bw,M0.bn),rate(H0.bw,H0.bn),pc(rate(M0.bw,M0.bn)),pc(rate(H0.bw,H0.bn)),true);
+  var U=[],rk=rankArr();rm.forEach(function(m){[1,0].forEach(function(me){if(res(m,me)=='w'){var wt=me?m.mT:m.hT,lt=me?m.hT:m.mT,gap=rk.indexOf(wt)-rk.indexOf(lt);if(gap>=5)U.push({gap:gap,m:m,me:me,wt:wt,lt:lt})}})});
+  U.sort(function(a,b){return b.gap-a.gap||(Math.abs(b.m.mG-b.m.hG)-Math.abs(a.m.mG-a.m.hG))});
+  h+='<h2 style="margin:16px 0 8px">😲 غافلگیری‌ها (برد تیم ضعیف‌تر)</h2>'+(U.length?U.slice(0,5).map(function(u){var g1=u.me?u.m.mG:u.m.hG,g2=u.me?u.m.hG:u.m.mG;return '<div class="mt"><b style="color:var(--'+(u.me?'m':'h')+')">'+(u.me?'محمد':'همت')+'</b> با '+tn(u.wt)+' '+fa(g1)+' - '+fa(g2)+' '+tn(u.lt)+'<div class="legend">'+fa(u.gap)+' پله ضعیف‌تر توی لیست قدرت · '+fdShort(u.m.id)+'</div></div>'}).join(''):'<div class="legend">هنوز برد غیرمنتظره‌ای (حداقل ۵ پله اختلاف) ثبت نشده</div>')}
+ $('allRiv').innerHTML=h}
+function cpM(id){var M=LM(),i=M.findIndex(function(x){return x.id===id});if(i<0)return;var m=M[i],d=ELC&&ELC.dl[m.id],r=function(x){return (x>0?'+':'')+fa(Math.round(x*10)/10)},L=[];
+ L.push('⚽ ویننگ الون ۳ — '+trkName()+' — بازی '+fa(i+1));L.push('📅 '+fdate(m.id));L.push(tn(m.mT)+' '+fa(m.mG)+' - '+fa(m.hG)+' '+tn(m.hT));L.push('محمد × همت');
+ L.push('🎯 شوت به سمت دروازه: محمد '+fa(m.mS)+' - '+fa(m.hS)+' همت');var tg=[];if(m.bx)tg.push('🥅 پشت ۱۸');if(m.mW)tg.push('🧹 Sweeper محمد');if(m.hW)tg.push('🧹 Sweeper همت');if(tg.length)L.push(tg.join(' | '));
+ if(d!=null)L.push('📈 Elo: محمد '+r(d)+' | همت '+r(-d));if(m.nt)L.push('📝 '+m.nt);
+ var t=tr(L.join('\n')),b=$('cpTx');$('cpCard').style.display='block';b.value=t;b.focus();b.select();try{var pr=navigator.clipboard.writeText(t);if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+['mG','hG'].forEach(function(id){var inp=$(id),w=document.createElement('div');w.style.cssText='display:flex;gap:4px;margin-top:4px';[['−۱',-1],['+۱',1]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn2';b.textContent=a[0];b.style.cssText='flex:1;padding:6px 0';b.onclick=function(){inp.value=Math.min(99,Math.max(0,(parseInt(inp.value)||0)+a[1]));inp.dispatchEvent(new Event('input'));live()};w.appendChild(b)});inp.insertAdjacentElement('afterend',w)});
+function expT(m){return 1/(1+Math.pow(10,-((teamS(m.mT)+(swe(m,1)?SWX:0))-(teamS(m.hT)+(swe(m,0)?SWX:0)))/400))}
+function perfLine(x,y){var E=ELC||eloCalc(),ids=pIds();function pf(t,pid){var s=0,n=0;E.ms.forEach(function(r){var m=r.m,e=expT(m);var sc=m.mG>m.hG?1:(m.mG==m.hG?0.5:0);if(r.a==pid&&m.mT==t){s+=sc-e;n++}if(r.b==pid&&m.hT==t){s+=(1-sc)-(1-e);n++}});return {s:s,n:n}}
+function line(t){return '<b>'+tn(t)+'</b>: '+S.players.map(function(p){var r=pf(t,p.id);if(!r.n&&ids.indexOf(p.id)<0)return '';var v=Math.round(r.s*100)/100;return esc(p.n)+' '+(r.n?sg(v)+' ('+fa(r.n)+' بازی)':'—')}).filter(Boolean).join(' · ')}
+return '🎯 عملکرد هر بازیکن با این تیم‌ها:<br>'+line(x)+(y!=x?'<br>'+line(y):'')}
+function h2hUpd(){var el=$('h2h');if(!el)return;var x=+$('mT').value,y=+$('hT').value,E=ELC||eloCalc(),ids=pIds(),sx=teamS(x),sy=teamS(y),rk=rankArr(),ra=E.R[ids[0]]||1000,rb=E.R[ids[1]]||1000,pa=1/(1+Math.pow(10,-((ra+sx)-(rb+sy))/400));
+ var hs=rawM().filter(function(m){return (m.mT==x&&m.hT==y)||(m.mT==y&&m.hT==x)}),wx=0,wy=0,d=0;hs.forEach(function(m){var gx=m.mT==x?m.mG:m.hG,gy=m.mT==x?m.hG:m.mG;if(gx>gy)wx++;else if(gx<gy)wy++;else d++});
+ var l3=hs.length?'⚔️ سابقه: '+fa(hs.length)+' بازی — '+TEAMS[x][0]+' '+fa(wx)+' برد · مساوی '+fa(d)+' · '+TEAMS[y][0]+' '+fa(wy)+' برد (آخرین: '+(function(m){return tn(m.mT)+' '+fa(m.mG)+' - '+fa(m.hG)+' '+tn(m.hT)+' · '+fdShort(m.id)})(hs[hs.length-1])+')':'⚔️ اولین رویارویی این دو تیم توی این جفت بازیکن است.';
+ el.innerHTML='📊 قدرت تیم‌ها: '+tn(x)+' #'+fa(rk.indexOf(x)+1)+' ('+fa(Math.round(sx))+') · '+tn(y)+' #'+fa(rk.indexOf(y)+1)+' ('+fa(Math.round(sy))+')<br>'+perfLine(x,y)+'<br>🎲 شانس برد تقریبی: '+esc(pNames()[0])+' '+fa(Math.round(pa*100))+'٪ · '+esc(pNames()[1])+' '+fa(Math.round((1-pa)*100))+'٪<br>'+l3;flagify()}
+$('mT').addEventListener('change',h2hUpd);$('hT').addEventListener('change',h2hUpd);
+function renderSp(){var s=$('spSel'),v=s.value;s.innerHTML=S.seasons.map(function(q,i){return '<option value="'+i+'">فصل '+fa(q.n)+' — قهرمان: '+esc(tr(q.champ))+'</option>'}).join('')+'<option value="cur">فصل جاری (تا الان)</option>';if(v)s.value=v}
+function seasonPoster(s,cur){var M=s.matches||[],T=tot(M),c=document.createElement('canvas');c.width=1080;c.height=1500;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,'#2a1d05');g.addColorStop(1,'#0b1220');x.fillStyle=g;x.fillRect(0,0,1080,1500);x.direction='rtl';x.textAlign='center';
+ var F='"Vazirmatn",Tahoma,sans-serif';function t(q,px,py,sz,col,w){x.font=(w||700)+' '+sz+'px '+F;x.fillStyle=col;x.fillText(tr(q),px,py)}
+ var ch=s.champ,col=ch=='محمد'?'#60a5fa':ch=='همت'?'#fb7185':'#fbbf24';
+ t('🏆',540,210,170,'#fff');t(cur?'وضعیت فصل '+fa(s.n)+' (جاری)':'قهرمان فصل '+fa(s.n),540,320,56,'#fbbf24',800);t(trkName(),540,380,30,'#9aa6bd');
+ t(ch=='مساوی'?'مساوی!':ch,540,540,140,col,800);
+ t('محمد '+fa(T.mp)+'  —  همت '+fa(T.hp)+' امتیاز',540,620,44,'#fff',800);
+ [['برد',T.mw,T.hw],['مساوی',T.d,T.d],['گل زده',T.mg,T.hg],['گل خورده',T.hg,T.mg],['شوت به دروازه',T.ms,T.hs],['کلین‌شیت',T.cm,T.ch]].forEach(function(r,i){var y=730+i*80;x.fillStyle='rgba(255,255,255,.07)';x.fillRect(80,y-52,920,70);t(fa(r[1]),810,y,42,'#fff',800);t(fa(r[2]),270,y,42,'#fff',800);t(r[0],540,y,28,'#9aa6bd')});
+ var bw=null;M.forEach(function(m){var d=Math.abs(m.mG-m.hG);if(!bw||d>bw.d)bw={d:d,m:m}});
+ if(bw&&bw.d>0)t('بزرگ‌ترین برد: '+tn(bw.m.mT)+' '+fa(bw.m.mG)+' - '+fa(bw.m.hG)+' '+tn(bw.m.hT),540,1290,30,'#c7d0e0');
+ t(fa(M.length)+' بازی'+(s.dt?' · '+fdShort(s.dt):''),540,1380,28,'#9aa6bd');
+ return c.toDataURL('image/png')}
+$('spBtn').onclick=function(){var v=$('spSel').value,s;if(v==='cur'){var T=tot(S.matches);s={n:S.seasons.length+1,matches:S.matches,champ:T.mp>T.hp?'محمد':T.mp<T.hp?'همت':'مساوی',dt:Date.now()}}else s=S.seasons[+v];if(!s){$('spOut').textContent='فصلی انتخاب نشده';return}
+ var go=function(){try{$('spOut').innerHTML='<img alt="poster" src="'+seasonPoster(s,v==='cur')+'" style="width:100%;border-radius:12px;margin-top:12px"><div class="legend">روی عکس انگشتت رو نگه دار و «ذخیره تصویر» رو بزن 📲</div>'}catch(e){$('spOut').textContent='ساخت پوستر ناموفق بود'}};
+ if(document.fonts&&document.fonts.load){document.fonts.load('800 40px Vazirmatn').then(go,go)}else go()};
+var _r=render;render=function(){ensureP();if(!S.xOn&&S.pair){switchPair('');return}ELC=eloCalc();BL=ballCalc();_r();render2();renderAll();applyLock();if(UNL&&S.pw)ss(S.pw);renderPairs();renderAch();renderLeague();renderElo();lcntUpd();renderBk();renderSp();h2hUpd();renderSw();renderRiv();renderBall();renderClassics();renderFinal();renderMode();renderSeasons();renderAllTeams();pU=false;$('undoBtn').textContent='↩️ برگشت آخرین بازی';toastNew();flagify();trDom()};
+function rI(ex){var i;do{i=Math.floor(Math.random()*TEAMS.length)}while(i==ex);return i}
+$('rndM').onclick=function(){$('mT').value=rI(+$('hT').value);h2hUpd()};
+$('rndH').onclick=function(){$('hT').value=rI(+$('mT').value);h2hUpd()};
+$('rndB').onclick=function(){var a=rI(-1);$('mT').value=a;$('hT').value=rI(a);h2hUpd()};
+var pS=false;
+$('endS').onclick=function(){if(LK())return;var b=this;if(!S.matches.length){b.textContent='اول چند بازی ثبت کن';return}
+ if(!pS){pS=true;b.textContent='مطمئنی؟ دوباره بزن';return}
+ var T=tot(S.matches);S.seasons.push({dt:Date.now(),mode:modeOf(),n:S.seasons.length+1,matches:S.matches,mp:T.mp,hp:T.hp,champ:T.mp>T.hp?'محمد':T.mp<T.hp?'همت':'مساوی'});
+ S.matches=[];S.askK=K(S.track||'m');persist();pS=false;b.textContent='پایان فصل و شروع فصل جدید';resetForm();render()};
+function cp(ta){ta.focus();ta.select();try{var pr=navigator.clipboard.writeText(ta.value);if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+function trkName(){return S.track=='h'?'مسیر همت':S.track=='f'?'بازی‌های دوستانه':'مسیر محمد'}
+$('shareBtn').onclick=function(){var M=S.matches,T=tot(M);
+ $('shareTx').value='⚽ ویننگ الون ۳ — '+trkName()+' — فصل '+fa(S.seasons.length+1)+' ('+fa(M.length)+' بازی)\nمحمد '+fa(T.mp)+' امتیاز | همت '+fa(T.hp)+' امتیاز\nبرد: '+fa(T.mw)+' - '+fa(T.hw)+' | مساوی: '+fa(T.d)+'\nگل: '+fa(T.mg)+' - '+fa(T.hg)+'\nشوت به دروازه: '+fa(T.ms)+' - '+fa(T.hs)+'\nفرم محمد: '+formStr(M,1)+'\nفرم همت: '+formStr(M,0);$('shareTx').value=tr($('shareTx').value);cp($('shareTx'))};
+$('bkBtn').onclick=function(){markBk();syncS();$('bkTx').value=JSON.stringify(S);cp($('bkTx'));$('bkMsg').textContent='پشتیبان ساخته شد (اگه کپی خودکار نشد، متن انتخاب‌شده رو خودت کپی کن). این متن رو جایی امن ذخیره کن (مثلاً در یادداشت‌ها).'};
+var pR=false;
+$('rsBtn').onclick=function(){var b=this,d;try{d=dec($('bkTx').value);if(!d||!Array.isArray(d.matches))throw 0;checkBackup(d)}catch(e){$('bkMsg').textContent='❌ '+(e&&e.message&&e.message!='0'?e.message:'متن پشتیبان معتبر نیست');return}
+ if(!pR){pR=true;b.textContent='مطمئنی؟ اطلاعات فعلی پاک می‌شه — دوباره بزن';return}
+ S=d;UNL=false;ss(null);S.seasons=S.seasons||[];S.target=S.target||50;persist();pR=false;b.textContent='بازیابی از متن';$('bkMsg').textContent='✅ بازیابی شد';resetForm();render()};
+function poster(){var T=tot(S.matches),M=S.matches,c=document.createElement('canvas');c.width=1080;c.height=1900;var x=c.getContext('2d');
+ var g=x.createLinearGradient(0,0,0,1900);g.addColorStop(0,'#0b1220');g.addColorStop(1,'#1b1030');x.fillStyle=g;x.fillRect(0,0,1080,1900);x.direction='rtl';x.textAlign='center';
+ var F='"Vazirmatn",Tahoma,sans-serif';
+ function t(s,px,py,sz,col,w){x.font=(w||700)+' '+sz+'px '+F;x.fillStyle=col;x.fillText(tr(s),px,py)}
+ t('⚽ ویننگ الون ۳',540,110,56,'#fff',800);t(trkName()+' · فصل '+fa(S.seasons.length+1)+' · '+fa(M.length)+' بازی',540,170,30,'#9aa6bd');
+ t('محمد',810,300,64,'#60a5fa',800);t('همت',270,300,64,'#fb7185',800);t('VS',540,300,40,'#778',800);
+ t(fa(T.mp),810,480,170,'#fff',800);t(fa(T.hp),270,480,170,'#fff',800);t('امتیاز',540,465,34,'#9aa6bd');
+ [['برد',T.mw,T.hw],['مساوی',T.d,T.d],['گل زده',T.mg,T.hg],['گل خورده',T.hg,T.mg],['شوت به دروازه',T.ms,T.hs]].forEach(function(r,i){var y=620+i*90;x.fillStyle='rgba(255,255,255,.07)';x.fillRect(80,y-58,920,80);t(fa(r[1]),810,y,46,'#fff',800);t(fa(r[2]),270,y,46,'#fff',800);t(r[0],540,y,30,'#9aa6bd')});
+ t(formStr(M,1),810,1140,34,'#fff');t(formStr(M,0),270,1140,34,'#fff');t('فرم ۵ بازی آخر',540,1140,26,'#9aa6bd');
+ t(T.mp>T.hp?'👑 محمد جلوئه':T.mp<T.hp?'👑 همت جلوئه':'🤝 مساوی‌ان',540,1250,56,'#fbbf24',800);
+ x.fillStyle='rgba(255,255,255,.07)';x.fillRect(80,1320,920,520);
+ t('نحوه امتیازدهی',540,1385,34,'#fff',800);
+ ['برد ۳ · مساوی ۱ (با Sweeper: ۰٫۷۵) · باخت ۰','برد با Sweeper (توسط برنده): ۲٫۵ امتیاز به‌جای ۳','برد با ۳ گل اختلاف: ۰٫۵+ · با ۵ گل اختلاف یا بیشتر: ۱+','هر ۳ کلین‌شیت: ۰٫۵+ · ۳ کلین‌شیت پشت‌سرهم: ۱+','۵ برد پشت‌سرهم: ۱+ امتیاز','⚖️ قدرت تیم (بازی‌های جدید): برد با تیم ضعیف‌تر تا ۱٫۵+ · با تیم قوی‌تر تا ۱٫۵−','شکست منتخب جهان با: یونان، اسکاتلند، ایرلند (شمالی و جنوبی)، ترکیه،','مراکش، ژاپن، کره جنوبی، ایران، عربستان، استرالیا، پاراگوئه، آمریکا: ۰٫۵+'].forEach(function(s,i){t(s,540,1445+i*50,25,'#c7d0e0')});
+ return c.toDataURL('image/png')}
+function enc(o){return 'MHH1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function dec(t){t=(t||'').trim();if(t.indexOf('MHH1.')==0)t=decodeURIComponent(escape(atob(t.slice(5))));return JSON.parse(t)}
+function bkName(ext){var d=new Date(),p={};try{new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(function(x){p[x.type]=x.value});if(!p.year||!p.hour)throw 0}catch(e){var z=function(n){return String(n).padStart(2,'0')};p={year:d.getFullYear(),month:z(d.getMonth()+1),day:z(d.getDate()),hour:z(d.getHours()),minute:z(d.getMinutes())}}return p.year+'-'+p.month+'-'+p.day+'_'+p.hour+'-'+p.minute+'.'+ext}
+$('bkFile').onclick=async function(){markBk();syncS();var data=enc(S),msg=$('bkMsg'),dl=null;
+ try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
+ if(dl){var fn=bkName('txt');try{await dl.save({filename:fn,data:data});msg.textContent='✅ فایل '+fn+' ذخیره شد (محل ذخیره رو خود اپ یا مرورگر تعیین می‌کنه). برای بازیابی همین فایل رو انتخاب کن؛ اسمش مهم نیست.'}catch(e){msg.textContent=(e&&e.code=='declined')?'ذخیره لغو شد':'⚠️ ذخیره فایل ممکن نشد؛ از «ساخت پشتیبان و کپی» استفاده کن'}return}
+ var fn2=bkName('mhh');
+ if(window.showSaveFilePicker){try{var h=await showSaveFilePicker({id:'we3-backup',suggestedName:fn2,types:[{description:'WE3 backup',accept:{'application/octet-stream':['.mhh']}}]});var w=await h.createWritable();await w.write(data);await w.close();msg.textContent='✅ ذخیره شد: '+h.name+' (دفعه بعد همون پوشه‌ای که الان انتخاب کردی باز می‌شه)';return}catch(e){if(e&&e.name=='AbortError'){msg.textContent='ذخیره لغو شد';return}}}
+ try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=fn2;document.body.appendChild(a);a.click();a.remove();msg.textContent='✅ فایل '+fn2+' ذخیره شد'}catch(e){$('bkTx').value=data;msg.textContent='⚠️ ذخیره فایل ممکن نشد؛ متن پشتیبان توی کادر گذاشته شد'}};
+$('rsFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=dec(r.result);if(!d||!Array.isArray(d.matches))throw 0;checkBackup(d);$('bkTx').value=JSON.stringify(d);$('bkMsg').textContent='✅ فایل خوانده شد. حالا دکمه «بازیابی از متن» رو بزن.'}catch(e){$('bkMsg').textContent='❌ '+(e&&e.message&&e.message!='0'?e.message:'فایل پشتیبان معتبر نیست')}};r.readAsText(f);this.value=''};
+$('mkPoster').onclick=function(){var go=function(){try{$('posterOut').innerHTML='<img alt="poster" src="'+poster()+'" style="width:100%;border-radius:12px;margin-top:12px"><div class="legend">روی عکس انگشتت رو نگه دار و «ذخیره تصویر» رو بزن 📲</div>'}catch(e){$('posterOut').textContent='ساخت پوستر ناموفق بود'}};
+ if(document.fonts&&document.fonts.load){document.fonts.load('800 40px Vazirmatn').then(go,go)}else go()};
+function migrateSbv(){var ch=false;function fix(L){(L||[]).forEach(function(m){if(m.sb&&!m.sbv){m.sbv=[sbCalc(m,1),sbCalc(m,0)];ch=true}})}fix(S.matches);for(var k in (S.store||{}))fix(S.store[k]);for(var k2 in (S.sstore||{}))(S.sstore[k2]||[]).forEach(function(q){fix(q.matches)});if(ch)persist()}
+
+/* ===== آنلاین: ناشر (مدیر) و بیننده ===== */
+var pubT=null,pubBusy=false;
+function ghc(){return GH&&GH.o&&GH.r&&GH.t?GH:null}
+function pubBar(t,c){var e=$('pubB');if(!e)return;e.style.display=t?'block':'none';e.textContent=t||'';e.style.color=c||''}
+function clock(){try{return new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function pubData(){syncS();var o=JSON.parse(JSON.stringify(S));delete o.pw;return JSON.stringify(o)}
+function b64u(t){return btoa(unescape(encodeURIComponent(t)))}
+function hs(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)+':'+t.length}
+function hasData(){syncS();var a=(S.matches&&S.matches.length)||(S.seasons&&S.seasons.length);for(var k in (S.store||{}))if((S.store[k]||[]).length)a=1;for(var k2 in (S.sstore||{}))if((S.sstore[k2]||[]).length)a=1;return !!a}
+function ghH(g){return {'Authorization':'Bearer '+g.t,'Accept':'application/vnd.github+json'}}
+function ghUrl(g){return 'https://api.github.com/repos/'+encodeURIComponent(g.o)+'/'+encodeURIComponent(g.r)+'/contents/data.json'}
+async function publish(force){var g=ghc();if(!g||VIEW||pubBusy)return false;
+ if(!force&&!g.auto)return false;
+ var d=pubData(),h=hs(d);
+ if(!force&&localStorage.getItem('we3-lastpub')===h)return true;
+ if(!hasData()){if(!force)return false;if(!confirm('اطلاعات این دستگاه خالیه. انتشار، اطلاعات آنلاین رو خالی می‌کنه. مطمئنی؟'))return false}
+ pubBusy=true;pubBar('⏳ در حال انتشار…');
+ try{for(var tr=0;tr<2;tr++){
+   var q=g.b?'?ref='+encodeURIComponent(g.b):'';var sha;
+   var gr=await fetch(ghUrl(g)+q,{headers:ghH(g),cache:'no-store'});
+   if(gr.status==200){sha=(await gr.json()).sha}else if(gr.status!=404){throw {st:gr.status}}
+   var body={message:'update data',content:b64u(d)};if(sha)body.sha=sha;if(g.b)body.branch=g.b;
+   var pr=await fetch(ghUrl(g),{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghH(g)),body:JSON.stringify(body)});
+   if(pr.ok){try{localStorage.setItem('we3-lastpub',h)}catch(e){}pubBar('☁️ منتشر شد · '+clock()+' (بقیه تا یکی دو دقیقه دیگه می‌بینن)');pubBusy=false;return true}
+   if(pr.status!=409&&pr.status!=422)throw {st:pr.status}}
+   throw {st:409}
+ }catch(e){pubBusy=false;var st=e&&e.st;pubBar('⚠️ انتشار ناموفق بود'+(st==401||st==403?' (توکن اشتباه یا بدون دسترسیه)':st==404?' (مخزن یا شاخه پیدا نشد)':!st?' (اینترنت یا دسترسی به GitHub مشکل داره)':' (کد '+st+')'),'var(--ls)');return false}}
+function schedulePublish(){if(!ghc()||VIEW||!GH.auto)return;clearTimeout(pubT);pubT=setTimeout(function(){publish(false)},4000)}
+var _ps=persist;persist=function(){_ps();schedulePublish()};
+async function fetchRemote(){var rr=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!rr.ok)throw {st:rr.status};var txt=await rr.text();var d=JSON.parse(txt);if(!d||!Array.isArray(d.matches))throw 0;return {d:d,txt:txt}}
+async function loadView(){try{var x=await fetchRemote(),d=x.d,tr=S.track,pr=S.pair;try{localStorage.setItem('we3-view-cache',x.txt)}catch(e){}
+  if(tr)d.track=tr;if(pr!=null)d.pair=pr;S=d;S.store=S.store||{};S.sstore=S.sstore||{};var k=K(S.track||'m');S.matches=S.store[k]||S.matches||[];S.seasons=S.sstore[k]||S.seasons||[];
+  render();pubBar('👁 حالت مشاهده · آخرین بروزرسانی '+clock())
+ }catch(e){render();pubBar(e&&e.st==404?'👁 حالت مشاهده · هنوز اطلاعاتی منتشر نشده':'👁 حالت مشاهده · دریافت اطلاعات جدید ممکن نشد'+(hasData()?' (آخرین نسخهٔ ذخیره‌شده نمایش داده می‌شود)':''),'var(--ls)')}}
+var _r2=render;render=function(){_r2();['lkCard','bkCard','pubCard'].forEach(function(i){$(i).style.display=VIEW?'none':''});if(VIEW){$('lkB').style.display='block';$('lkB').textContent='👁 حالت مشاهده — اطلاعات رو مدیر بروز می‌کنه و خودکار تازه می‌شه';$('bkB').style.display='none'}};
+/* تنظیمات انتشار */
+(function(){var g=GH||{},host=location.hostname,po='',pr='';if(/\.github\.io$/.test(host)){po=host.split('.')[0];pr=location.pathname.split('/')[1]||po+'.github.io'}
+ $('ghO').value=g.o||po;$('ghR').value=g.r||pr;$('ghB').value=g.b||'main';$('ghT').value=g.t||'';$('ghAuto').checked=g.auto!==false;
+ var vl=location.origin+location.pathname.replace(/index\.html$/,'');$('ghLink').textContent=HOSTED?'لینک مخصوص بقیه (فقط‌مشاهده): '+vl:'';
+ function saveGH(){GH={o:$('ghO').value.trim(),r:$('ghR').value.trim(),b:$('ghB').value.trim()||'main',t:$('ghT').value.trim(),auto:$('ghAuto').checked};try{localStorage.setItem('we3-gh',JSON.stringify(GH))}catch(e){}$('ghMsg').textContent=ghc()?'✅ ذخیره شد':'⚠️ ذخیره شد ولی نام کاربری، مخزن و توکن باید پر باشن'}
+ $('ghSave').onclick=function(){saveGH();if(ghc())schedulePublish()};
+ $('ghPub').onclick=async function(){saveGH();if(!ghc())return;var ok=await publish(true);$('ghMsg').textContent=ok?'✅ منتشر شد':'⚠️ انتشار انجام نشد؛ پیام بالای صفحه رو ببین'};
+ var pc=false;$('ghPull').onclick=async function(){var b=this;if(!HOSTED){$('ghMsg').textContent='این کار فقط روی نسخهٔ آنلاین (آدرس وب) کار می‌کنه';return}
+  if(!pc){pc=true;b.textContent='مطمئنی؟ اطلاعات این دستگاه جایگزین می‌شه';setTimeout(function(){pc=false;b.textContent='دریافت از آنلاین'},5000);return}
+  pc=false;b.textContent='دریافت از آنلاین';
+  try{var x=await fetchRemote(),d=x.d;if(S.pw)d.pw=S.pw;S=d;S.seasons=S.seasons||[];persist();try{localStorage.setItem('we3-lastpub',hs(pubData()))}catch(e){}resetForm();render();$('ghMsg').textContent='✅ آخرین نسخهٔ آنلاین دریافت شد'}catch(e){$('ghMsg').textContent='❌ دریافت ممکن نشد'+(e&&e.st==404?' (هنوز چیزی منتشر نشده)':'')}}
+})();
+if(VIEW){loadView();setInterval(loadView,90000);document.addEventListener('visibilitychange',function(){if(!document.hidden)loadView()})}
+else if(HOSTED){pubBar(ghc()?(GH.auto?'☁️ انتشار خودکار فعاله':'☁️ انتشار دستی (دکمهٔ «انتشار الان» توی ابزار)'):'☁️ برای انتشار آنلاین، تنظیمات رو توی «ابزار ← انتشار آنلاین» پر کن')}
+
+migrateSbv();resetForm();render();
+</script>
+</body>
+</html>
