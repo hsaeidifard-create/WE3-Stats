@@ -346,7 +346,7 @@ function teamTable(M,me,nm){
  if(!k.length)return '<h2>🧠 تیم‌های '+nm+'</h2><div class="empty">هنوز بازی‌ای نیست</div>';
  return '<h2>🧠 تیم‌های '+nm+'</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr style="color:var(--mut)"><td style="text-align:right">تیم</td>'+TH()+'</tr>'+k.map(function(t){var o=d[t];return '<tr style="border-top:1px solid var(--bd)"><td style="text-align:right;white-space:nowrap">'+tn(+t)+'</td><td>'+fa(o.n)+'</td><td>'+fa(o.w)+'</td><td>'+fa(o.d)+'</td><td>'+fa(o.l)+'</td><td style="direction:ltr">'+fa(o.gf)+'-'+fa(o.ga)+'</td><td>'+fa(o.sh)+'</td><td><b>'+fa(o.p)+'</b></td><td>#'+fa(rankArr().indexOf(+t)+1)+'</td><td style="direction:ltr;color:var(--'+(o.pf>0.005?'ok':o.pf<-0.005?'ls':'mut')+')"><b>'+(o.pf>0?'+':'')+fa(Math.round(o.pf*100)/100)+'</b></td></tr>'}).join('')+'</table></div>'+(nm=='همت'?'<div class="legend">قدرت تیم = جایگاه تیم در لیست قدرت (#۱ = قوی‌ترین). عملکرد = جمع (نتیجه واقعی − نتیجه مورد انتظار از قدرت دو تیم (نه Elo بازیکن))؛ برد=۱، مساوی=۰٫۵، باخت=۰. مثبت یعنی بهتر از انتظار، منفی یعنی ضعیف‌تر.</div>':'')}
 var UNL=false;try{var _u=JSON.parse(localStorage.getItem('we3u')||'null');UNL=!!(S.pw&&_u&&_u.h===S.pw&&Date.now()-_u.t<864e5)}catch(e){}
-function LK(){return VIEW||(!!S.pw&&!UNL)}
+function LK(){return VIEW}
 async function hp(p){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('we3:'+p));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){var h=5381;for(var i=0;i<p.length;i++)h=((h<<5)+h+p.charCodeAt(i))|0;return 'f'+h}}
 function ss(v){try{if(v)localStorage.setItem('we3u',JSON.stringify({h:v,t:Date.now()}));else localStorage.removeItem('we3u')}catch(e){}}
 function lkMsg(t){$('lkMsg').textContent=t}
@@ -697,7 +697,7 @@ async function loadView(){try{var x=await fetchRemote(),d=x.d,tr=S.track,pr=S.pa
   if(tr)d.track=tr;if(pr!=null)d.pair=pr;S=d;S.store=S.store||{};S.sstore=S.sstore||{};var k=K(S.track||'m');S.matches=S.store[k]||S.matches||[];S.seasons=S.sstore[k]||S.seasons||[];
   render();pubBar('👁 حالت مشاهده · آخرین بروزرسانی '+clock())
  }catch(e){render();pubBar(e&&e.st==404?'👁 حالت مشاهده · هنوز اطلاعاتی منتشر نشده':'👁 حالت مشاهده · دریافت اطلاعات جدید ممکن نشد'+(hasData()?' (آخرین نسخهٔ ذخیره‌شده نمایش داده می‌شود)':''),'var(--ls)')}}
-var _r2=render;render=function(){_r2();['lkCard','bkCard','pubCard'].forEach(function(i){$(i).style.display=VIEW?'none':''});if(VIEW){$('lkB').style.display='block';$('lkB').textContent='👁 حالت مشاهده — اطلاعات رو مدیر بروز می‌کنه و خودکار تازه می‌شه';$('bkB').style.display='none'}};
+var _r2=render;render=function(){_r2();$('lkCard').style.display='none';['bkCard','pubCard'].forEach(function(i){$(i).style.display=VIEW?'none':''});if(VIEW){$('lkB').style.display='block';$('lkB').textContent='👁 حالت مشاهده — اطلاعات رو مدیر بروز می‌کنه و خودکار تازه می‌شه';$('bkB').style.display='none'}};
 /* تنظیمات انتشار */
 (function(){var g=GH||{},host=location.hostname,po='',pr='';if(/\.github\.io$/.test(host)){po=host.split('.')[0];pr=location.pathname.split('/')[1]||po+'.github.io'}
  $('ghO').value=g.o||po;$('ghR').value=g.r||pr;$('ghB').value=g.b||'main';$('ghT').value=g.t||'';$('ghAuto').checked=g.auto!==false;
@@ -713,6 +713,7 @@ var _r2=render;render=function(){_r2();['lkCard','bkCard','pubCard'].forEach(fun
 if(VIEW){loadView();setInterval(loadView,90000);document.addEventListener('visibilitychange',function(){if(!document.hidden)loadView()})}
 else if(HOSTED){pubBar(ghc()?(GH.auto?'☁️ انتشار خودکار فعاله':'☁️ انتشار دستی (دکمهٔ «انتشار الان» توی ابزار)'):'☁️ برای انتشار آنلاین، تنظیمات رو توی «ابزار ← انتشار آنلاین» پر کن')}
 
+if(S.pw){delete S.pw;persist()}
 migrateSbv();resetForm();render();
 </script>
 </body>
