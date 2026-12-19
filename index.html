@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WE3 Stats</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WE3 Stats">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
 <meta name="claude:search" content="Winning Eleven 3 match tracker for two players, Mohammad and Hemmat. Log each football game with team, goals, shots on target and whether the sweeper tactic was used. Shows win/draw/loss totals, a team-by-team progress grid and a sweeper log. Similar to a scoreboard or stats notebook for Pro Evolution Soccer / ISS Pro.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
 <style>
@@ -715,6 +723,7 @@ else if(HOSTED){pubBar(ghc()?(GH.auto?'☁️ انتشار خودکار فعال
 
 if(S.pw){delete S.pw;persist()}
 migrateSbv();resetForm();render();
+if('serviceWorker' in navigator&&HOSTED)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
 </body>
 </html>
