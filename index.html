@@ -561,16 +561,20 @@ function renderSeasons(){syncS();var rows=[];['m','h','f'].forEach(function(t){v
  if(!rows.length)h+='<div class="empty">هنوز بازی‌ای ثبت نشده</div>';else h+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr style="color:var(--mut)"><td style="text-align:right">فصل</td><td>بازی</td><td>امتیاز</td><td>برد</td><td>گل</td><td>قهرمان</td></tr>'+rows.map(function(r){var T=tot(r.m),ch=r.cur?(T.mp>T.hp?'محمد':T.mp<T.hp?'همت':'مساوی')+' (جاری)':r.ch;return '<tr style="border-top:1px solid var(--bd)"><td style="text-align:right;white-space:nowrap">'+TRN[r.t]+' · فصل '+fa(r.n)+(r.cur?' ⏳':'')+'</td><td>'+fa(r.m.length)+'</td><td style="direction:ltr">'+fa(T.mp)+' - '+fa(T.hp)+'</td><td style="direction:ltr">'+fa(T.mw)+' - '+fa(T.hw)+'</td><td style="direction:ltr">'+fa(T.mg)+' - '+fa(T.hg)+'</td><td><b>'+ch+'</b></td></tr>'}).join('')+'</table></div><div class="legend">هر ردیف «محمد - همت». شامل همه مسیرها و دوستانه‌ی این جفت. ⏳ یعنی فصل جاری.</div>';
  $('allSeasons').innerHTML=h}
 function pmM(id){var L=LM(),i=L.findIndex(function(x){return x.id===id});if(i<0)return;var m=L[i];
- var go=function(){try{var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#0b1220');g.addColorStop(1,'#1b1030');x.fillStyle=g;x.fillRect(0,0,1080,1350);x.direction='rtl';x.textAlign='center';
-  var F='"Vazirmatn",Tahoma,sans-serif';function t(q,px,py,sz,col,w){x.font=(w||700)+' '+sz+'px '+F;x.fillStyle=col;x.fillText(tr(q),px,py)}
+ var go=function(){try{var c=document.createElement('canvas');c.width=1080;var x=c.getContext('2d'),F='"Vazirmatn",Tahoma,sans-serif';
+  x.font='700 28px '+F;var wrap=function(q){var out=[],ln='';q.split(/\s+/).forEach(function(w){if(!w)return;var n=ln?ln+' '+w:w;if(x.measureText(tr(n)).width<=940){ln=n;return}if(ln)out.push(ln);ln='';Array.from(w).forEach(function(ch){if(x.measureText(tr(ln+ch)).width>940){out.push(ln);ln=''}ln+=ch})});if(ln)out.push(ln);return out};
+  var ex=[];(eloTag(m)+ballTag(m)).replace(/^ · /,'').split(' · ').forEach(function(q){if(q.trim())ex=ex.concat(wrap(q.trim()))});
+  var nl=m.nt?wrap('📝 '+m.nt):[],ny=Math.max(1060+ex.length*44+10,1250),H=Math.max(1350,ny+(nl.length-1)*44+60);c.height=H;
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1220');g.addColorStop(1,'#1b1030');x.fillStyle=g;x.fillRect(0,0,1080,H);x.direction='rtl';x.textAlign='center';
+  function t(q,px,py,sz,col,w){x.font=(w||700)+' '+sz+'px '+F;x.fillStyle=col;x.fillText(tr(q),px,py)}
   var res1=m.mG>m.hG?['🏆 برد محمد','#4ade80']:m.mG<m.hG?['🏆 برد همت','#4ade80']:['🤝 مساوی','#fbbf24'];
   t('⚽ ویننگ الون ۳',540,100,52,'#fff',800);t(trkName()+' · بازی '+fa(i+1),540,160,30,'#9aa6bd');t(fdate(m.id),540,205,26,'#9aa6bd');
   t('محمد',810,330,60,'#60a5fa',800);t('همت',270,330,60,'#fb7185',800);t(tn(m.mT),810,405,34,'#fff');t(tn(m.hT),270,405,34,'#fff');
   t(fa(m.mG),810,650,240,'#fff',800);t(fa(m.hG),270,650,240,'#fff',800);t('-',540,610,120,'#667',800);t(res1[0],540,760,50,res1[1],800);
   x.fillStyle='rgba(255,255,255,.07)';x.fillRect(80,830,920,90);t(fa(m.mS),810,895,46,'#fff',800);t(fa(m.hS),270,895,46,'#fff',800);t('شوت به سمت دروازه',540,893,26,'#9aa6bd');
   var tg=[];if(m.bx)tg.push('🥅 پشت ۱۸');if(m.mW)tg.push('🧹 Sweeper محمد');if(m.hW)tg.push('🧹 Sweeper همت');if(m.sb)tg.push('⚖️ قدرت تیم');if(tg.length)t(tg.join(' · '),540,990,30,'#c7d0e0');
-  var ex=(eloTag(m)+ballTag(m)).replace(/^ · /,'').replace(/ · /g,'\n').split('\n'),y=1060;ex.forEach(function(q){if(q.trim()){t(q.trim(),540,y,28,'#c7d0e0');y+=44}});
-  if(m.nt)t('📝 '+m.nt,540,Math.max(y+10,1250),28,'#fbbf24');
+  ex.forEach(function(q,k){t(q,540,1060+k*44,28,'#c7d0e0')});
+  nl.forEach(function(q,k){t(q,540,ny+k*44,28,'#fbbf24')});
   $('pmCard').style.display='block';$('pmOut').innerHTML='<img alt="poster" src="'+c.toDataURL('image/png')+'" style="width:100%;border-radius:12px"><div class="legend">روی عکس انگشتت رو نگه دار و «ذخیره تصویر» رو بزن 📲</div>'}catch(e){$('pmOut').textContent='ساخت پوستر ناموفق بود'}};
  if(document.fonts&&document.fonts.load){document.fonts.load('800 40px Vazirmatn').then(go,go)}else go()}
 function allTeamsData(){syncS();var D={},keys={};Object.keys(S.store).concat(Object.keys(S.sstore)).forEach(function(k){keys[k]=1});
