@@ -707,7 +707,7 @@ async function publish(force){var g=ghc();if(!g||VIEW||pubBusy)return false;
    var q=g.b?'?ref='+encodeURIComponent(g.b):'';var sha;
    var gr=await fetch(ghUrl(g)+q,{headers:ghH(g),cache:'no-store'});
    if(gr.status==200){sha=(await gr.json()).sha}else if(gr.status!=404){throw {st:gr.status}}
-   var body={message:'update data',content:b64u(d)};if(sha)body.sha=sha;if(g.b)body.branch=g.b;
+   var body={message:'update data',content:b64u(JSON.stringify(Object.assign(JSON.parse(d),{pubAt:Date.now()})))};if(sha)body.sha=sha;if(g.b)body.branch=g.b;
    var pr=await fetch(ghUrl(g),{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghH(g)),body:JSON.stringify(body)});
    if(pr.ok){try{localStorage.setItem('we3-lastpub',h)}catch(e){}pubBar('☁️ منتشر شد · '+clock()+' (بقیه تا یکی دو دقیقه دیگه می‌بینن)');pubBusy=false;return true}
    if(pr.status!=409&&pr.status!=422)throw {st:pr.status}}
@@ -718,7 +718,7 @@ var _ps=persist;persist=function(){_ps();schedulePublish()};
 async function fetchRemote(){var rr=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!rr.ok)throw {st:rr.status};var txt=await rr.text();var d=JSON.parse(txt);if(!d||!Array.isArray(d.matches))throw 0;return {d:d,txt:txt}}
 async function loadView(){try{var x=await fetchRemote(),d=x.d,tr=S.track,pr=S.pair;try{localStorage.setItem('we3-view-cache',x.txt)}catch(e){}
   if(tr)d.track=tr;if(pr!=null)d.pair=pr;S=d;S.store=S.store||{};S.sstore=S.sstore||{};var k=K(S.track||'m');S.matches=S.store[k]||S.matches||[];S.seasons=S.sstore[k]||S.seasons||[];
-  render();pubBar('👁 حالت مشاهده · آخرین بروزرسانی '+clock())
+  render();pubBar('👁 حالت مشاهده'+(d.pubAt?' · آخرین انتشار '+fdate(d.pubAt):''))
  }catch(e){render();pubBar(e&&e.st==404?'👁 حالت مشاهده · هنوز اطلاعاتی منتشر نشده':'👁 حالت مشاهده · دریافت اطلاعات جدید ممکن نشد'+(hasData()?' (آخرین نسخهٔ ذخیره‌شده نمایش داده می‌شود)':''),'var(--ls)')}}
 var _r2=render;render=function(){_r2();$('lkCard').style.display='none';['bkCard','pubCard'].forEach(function(i){$(i).style.display=VIEW?'none':''});if(VIEW){$('lkB').style.display='block';$('lkB').textContent='👁 حالت مشاهده — اطلاعات رو مدیر بروز می‌کنه و خودکار تازه می‌شه';$('bkB').style.display='none'}};
 /* تنظیمات انتشار */
