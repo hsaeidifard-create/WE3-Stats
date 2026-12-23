@@ -698,7 +698,8 @@ var FAK={q:'ض',w:'ص',e:'ث',r:'ق',t:'ف',y:'غ',u:'ع',i:'ه',o:'خ',p:'ح','
 function faType(s){return s.replace(/[A-Za-z\[\];',\\`]/g,function(c){return FAK[c]||FAK[c.toLowerCase()]||c}).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\d/g,function(d){return fa(d)})}
 function toNum(s){s=String(s).trim().replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});return /^\d{1,2}$/.test(s)?+s:null}
 function tourAll(){return S.tour||(S.tour={})}
-function tpl(t,i){var p=t.p[i];return '<b>'+esc(p.n)+'</b>'+(p.t!==''?' <span style="color:var(--mut);font-size:12px">'+tn(p.t)+'</span>':'')}
+function pnm(t,i){var p=t.p[i];return p.cpu&&p.t!==''?TEAMS[p.t][0]:p.n}
+function tpl(t,i){var p=t.p[i];if(p.cpu&&p.t!=='')return '<b>'+tn(p.t)+'</b>';return '<b>'+esc(p.n)+'</b>'+(p.t!==''?' <span style="color:var(--mut);font-size:12px">'+tn(p.t)+'</span>':'')}
 function lgFix(n,legs){var a=[],i;for(i=0;i<n;i++)a.push(i);if(n%2)a.push(-1);var m=a.length,R=[];for(var r=0;r<m-1;r++){var g=[];for(i=0;i<m/2;i++){var x=a[i],y=a[m-1-i];if(x>=0&&y>=0)g.push([x,y])}R.push(g);a.splice(1,0,a.pop())}
  if(legs==2)R=R.concat(R.map(function(g){return g.map(function(q){return [q[1],q[0]]})}));return R}
 /* کاپ: شرکت‌کننده‌های هر دور از نتیجه‌های دور قبل حساب می‌شن؛ اگه برنده عوض بشه نتیجه‌های بعدی خودکار بی‌اعتبار می‌شن */
@@ -714,8 +715,8 @@ function tGame(t,k,key,a,b,x){
  else{var inp=function(c,v){return '<input type="text" inputmode="numeric" maxlength="2" class="'+c+'" value="'+(v==null?'':fa(v))+'" oninput="this.value=faType(this.value)" style="width:40px;min-height:40px;text-align:center;font:inherit;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)">'};
   h+=inp('ga',x&&x.ga)+'<span>-</span>'+inp('gb',x&&x.gb)}
  h+='<div style="flex:1;min-width:0;text-align:left;overflow-wrap:anywhere">'+tpl(t,b)+'</div></div>';
- if(k=='cup'&&x&&x.ga==x.gb)h+='<div class="legend">برنده در پنالتی: '+esc(t.p[x.w].n)+'</div>';
- if(!VIEW){if(k=='cup')h+='<select class="pw" style="display:none;width:100%;margin-top:6px"><option value="">مساوی شد — برندهٔ پنالتی؟</option><option value="'+a+'">'+esc(t.p[a].n)+'</option><option value="'+b+'">'+esc(t.p[b].n)+'</option></select>';
+ if(k=='cup'&&x&&x.ga==x.gb)h+='<div class="legend">برنده در پنالتی: '+esc(pnm(t,x.w))+'</div>';
+ if(!VIEW){if(k=='cup')h+='<select class="pw" style="display:none;width:100%;margin-top:6px"><option value="">مساوی شد — برندهٔ پنالتی؟</option><option value="'+a+'">'+esc(pnm(t,a))+'</option><option value="'+b+'">'+esc(pnm(t,b))+'</option></select>';
   h+='<button class="btn2" style="width:100%;margin-top:6px" onclick="tSave(\''+k+'\',\''+key+'\','+a+','+b+',this)">'+(x?'ذخیرهٔ تغییر':'ثبت نتیجه')+'</button><div class="legend msg"></div>'}
  return h+'</div>'}
 function tSave(k,key,a,b,btn){if(VIEW)return;var t=tourAll()[k],box=btn.parentNode,ga=toNum(box.querySelector('.ga').value),gb=toNum(box.querySelector('.gb').value),msg=box.querySelector('.msg');
@@ -735,8 +736,9 @@ function tTeams(p,mode){if(mode=='man')return;var used={};p.forEach(function(q){
  pool=tShuffle(pool.slice());need.forEach(function(q,i){if(i<pool.length)q.t=pool[i]})}
 function tStart(){if(VIEW)return;tSync();var p=[],seen={},msg=$('trMsg');
  for(var i=0;i<TD.n;i++){var q=TD.p[i]||{},n=(q.n||'').trim();if(n){if(seen[n]){msg.textContent='اسم «'+n+'» تکراریه';return}seen[n]=1}p.push({n:n,t:q.t===''||q.t==null?'':+q.t})}
- var c=0;p.forEach(function(q){if(q.n)return;do{q.n='CPU '+fa(++c)}while(seen[q.n]);q.cpu=1});
+ p.forEach(function(q){if(!q.n)q.cpu=1});
  tTeams(p,TD.mode);
+ var ut={};for(var j2=0;j2<p.length;j2++){var q2=p[j2];if(!q2.cpu)continue;if(q2.t===''){msg.textContent='برای نفر '+fa(j2+1)+' اسم بنویس یا تیم انتخاب کن';return}if(ut[q2.t]){msg.textContent='تیم «'+TEAMS[q2.t][0]+'» دو بار بدون اسم انتخاب شده';return}ut[q2.t]=1}
  var t={p:p,res:{},legs:TD.legs};
  if(TD.type=='cup'){t.order=p.map(function(_,i){return i});for(var j=t.order.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),z=t.order[j];t.order[j]=t.order[r];t.order[r]=z}}
  tourAll()[TD.type]=t;persist();renderTour()}
@@ -747,8 +749,8 @@ function renderTour(){var T=S.tour||{},k=TD.type,t=T[k],sel='width:100%;font:inh
  if(!t){if(VIEW)h+='<div class="card"><div class="empty">هنوز '+(k=='cup'?'کاپی':'لیگی')+' شروع نشده</div></div>';
   else{h+='<div class="card" id="trSetup"><label class="f">چند نفر؟</label><select style="'+sel+'" onchange="tSet(\'n\',this.value)">';for(var n=(k=='cup'?2:3);n<=16;n++)h+='<option value="'+n+'"'+(n==TD.n?' selected':'')+'>'+fa(n)+' نفر</option>';h+='</select>';
    if(k=='lg')h+='<select style="'+sel+';margin-top:6px" onchange="tSet(\'legs\',this.value)"><option value="1">یک دور</option><option value="2"'+(TD.legs==2?' selected':'')+'>رفت و برگشت</option></select>';
-   h+='<label class="f" style="margin-top:10px">تیم‌هایی که دستی انتخاب نمی‌شن</label><select id="trMode" style="'+sel+'" onchange="tSet(\'mode\',this.value)">'+[['man','معمولی: خودمون انتخاب می‌کنیم'],['hard','CPUها تیم سخت بگیرن'],['rand','رندوم برای همه']].map(function(a){return '<option value="'+a[0]+'"'+(TD.mode==a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select><div class="legend">اسم خالی = CPU</div>';
-   for(var i=0;i<TD.n;i++){var q=TD.p[i]||(TD.p[i]={n:i==0?'محمد':i==1?'همت':'',t:''});h+='<div style="display:flex;gap:6px;margin-top:6px"><input type="text" maxlength="20" data-n="'+i+'" placeholder="نفر '+fa(i+1)+' (خالی = CPU)" value="'+esc(q.n)+'" oninput="this.value=faType(this.value);tSync()" style="'+sel+';flex:1;min-width:0"><select data-t="'+i+'" onchange="tSync()" style="'+sel+';flex:1;min-width:0"><option value="">تیم (اختیاری)</option>'+TEAMS.map(function(x,j){return '<option value="'+j+'"'+(String(j)===String(q.t)?' selected':'')+'>'+x[0]+'</option>'}).join('')+'</select></div>'}
+   h+='<label class="f" style="margin-top:10px">تیم‌هایی که دستی انتخاب نمی‌شن</label><select id="trMode" style="'+sel+'" onchange="tSet(\'mode\',this.value)">'+[['man','معمولی: خودمون انتخاب می‌کنیم'],['hard','بی‌اسم‌ها تیم سخت بگیرن'],['rand','رندوم برای همه']].map(function(a){return '<option value="'+a[0]+'"'+(TD.mode==a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select><div class="legend">اسم اختیاریه؛ بدون اسم فقط پرچم و اسم تیم نشون داده می‌شه</div>';
+   for(var i=0;i<TD.n;i++){var q=TD.p[i]||(TD.p[i]={n:i==0?'محمد':i==1?'همت':'',t:''});h+='<div style="display:flex;gap:6px;margin-top:6px"><input type="text" maxlength="20" data-n="'+i+'" placeholder="نفر '+fa(i+1)+'" value="'+esc(q.n)+'" oninput="this.value=faType(this.value);tSync()" style="'+sel+';flex:1;min-width:0"><select data-t="'+i+'" onchange="tSync()" style="'+sel+';flex:1;min-width:0"><option value="">تیم (اختیاری)</option>'+TEAMS.map(function(x,j){return '<option value="'+j+'"'+(String(j)===String(q.t)?' selected':'')+'>'+x[0]+'</option>'}).join('')+'</select></div>'}
    h+='<button class="btn" onclick="tStart()">'+(k=='cup'?'قرعه‌کشی و شروع کاپ':'شروع لیگ')+'</button><div class="legend" id="trMsg"></div></div>'}}
  else if(k=='lg'){var R=lgFix(t.p.length,t.legs),tb=t.p.map(function(_,i){return {i:i,g:0,w:0,d:0,l:0,gf:0,ga:0,pt:0}}),total=0,done=0;
   R.forEach(function(g,r){g.forEach(function(q,j){total++;var x=t.res[r+'-'+j];if(!x)return;done++;[[q[0],x.ga,x.gb],[q[1],x.gb,x.ga]].forEach(function(s){var o=tb[s[0]];o.g++;o.gf+=s[1];o.ga+=s[2];if(s[1]>s[2]){o.w++;o.pt+=3}else if(s[1]<s[2])o.l++;else{o.d++;o.pt++}})})});
